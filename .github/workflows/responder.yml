@@ -2,8 +2,8 @@ name: Responder "EU QUERO" no Instagram
 
 on:
   # de 15 em 15 minutos (o GitHub às vezes atrasa)
-  # schedule:
-  #   - cron: "*/15 * * * *"
+  schedule:
+    - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
       modo:
