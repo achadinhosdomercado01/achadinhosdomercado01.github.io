@@ -1,10 +1,12 @@
 name: Publicar vídeos no YouTube, Instagram e TikTok
 
 on:
-  # roda sozinho depois que o robô termina de fazer os vídeos
-  workflow_run:
-    workflows: ["Fazer vídeos dos produtos novos"]
-    types: [completed]
+  # publica 1 vídeo pendente nos melhores horários do Brasil (horário de Brasília = UTC-3):
+  #   12:00 (almoço) e 19:00 (noite, o horário mais forte para Shorts e Reels)
+  # o GitHub às vezes atrasa o agendamento uns minutos
+  schedule:
+    - cron: "0 15 * * *"   # 12:00 em Brasília
+    - cron: "0 22 * * *"   # 19:00 em Brasília
   # ou à mão: Actions -> "Publicar vídeos..." -> Run workflow
   workflow_dispatch:
     inputs:
@@ -21,7 +23,6 @@ concurrency:
 
 jobs:
   publicar:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -41,6 +42,8 @@ jobs:
           TT_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
           TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
           TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
+          # nos horários agendados publica 1 vídeo; à mão (Run workflow) publica todos os pendentes
+          LIMITE: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: python robo/postar.py ${{ github.event.inputs.numero }}
       - name: Anotar o que foi publicado
         if: always()

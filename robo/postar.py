@@ -8,6 +8,7 @@ Segredos (variáveis de ambiente / GitHub Secrets). Sem os de uma rede, ela é p
   Instagram: IG_USER_ID, IG_ACCESS_TOKEN
   TikTok:    TT_CLIENT_KEY, TT_CLIENT_SECRET, TT_REFRESH_TOKEN
 Opcional:    VIDEO_BASE_URL  (padrão: o site do GitHub Pages)
+             LIMITE          (quantos vídeos publicar por rodada; 0 ou vazio = todos)
 
 O que já foi publicado fica anotado em videos/postados.json, para nunca postar duas vezes.
 """
@@ -223,10 +224,20 @@ def main():
     postados = carregar_postados()
     token, tt_tok, falhas = None, None, 0
 
+    limite = int(os.environ.get("LIMITE") or 0)  # 0 = sem limite
+    feitos = 0
     for n in numeros:
+        if limite and feitos >= limite:
+            print(f"Limite de {limite} vídeo(s) por horário atingido; o resto fica para o próximo horário.")
+            break
         reg = postados.setdefault(str(n), {})
+        falta = ((tem_yt and "youtube" not in reg) or (tem_ig and "instagram" not in reg)
+                 or (tem_tt and "tiktok" not in reg))
+        if not falta:
+            continue
         if not os.path.exists(os.path.join(VIDEOS, f"{n}-legenda.txt")):
             print(f"nº {n}: sem legenda, pulando."); continue
+        feitos += 1
         leg = ler_legenda(n)
         if tem_yt and "youtube" not in reg:
             try:
