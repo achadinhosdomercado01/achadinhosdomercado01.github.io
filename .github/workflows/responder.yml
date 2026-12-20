@@ -1,0 +1,47 @@
+name: Responder "EU QUERO" no Instagram
+
+on:
+  # de 15 em 15 minutos (o GitHub às vezes atrasa)
+  # schedule:
+  #   - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "teste (só mostra) ou valer (manda o link no Direct)"
+        required: false
+        default: "teste"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: responder
+  cancel-in-progress: false
+
+jobs:
+  responder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Responder
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_URL: ${{ secrets.IG_GRAPH_URL }}
+        run: python robo/responder.py ${{ github.event.inputs.modo || 'valer' }}
+      - name: Anotar quem já foi respondido
+        if: always()
+        run: |
+          git config user.name "robo-dos-videos"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f videos/respondidos.json ] || exit 0
+          git add videos/respondidos.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Comentários respondidos"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
