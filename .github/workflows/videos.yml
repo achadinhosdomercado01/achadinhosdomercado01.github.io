@@ -1,0 +1,49 @@
+name: Fazer vídeos dos produtos novos
+
+on:
+  push:
+    branches: [main]
+    paths: [produtos.json]
+  workflow_dispatch:
+    inputs:
+      numero:
+        description: "Refazer só o vídeo deste número (deixe vazio para fazer os que faltam)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: videos
+  cancel-in-progress: false
+
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Guardar modelos de voz e fontes
+        uses: actions/cache@v4
+        with:
+          path: |
+            robo/modelos
+            robo/fontes
+          key: robo-recursos-v1
+      - name: Instalar bibliotecas
+        run: pip install -q -r robo/requirements.txt
+      - name: Fazer vídeos
+        run: python robo/fazer_video.py ${{ github.event.inputs.numero }}
+      - name: Salvar vídeos no repositório
+        run: |
+          git config user.name "robo-dos-videos"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos
+          if git diff --cached --quiet; then echo "Nenhum vídeo novo."; exit 0; fi
+          git commit -m "Vídeos novos"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

@@ -1,0 +1,4 @@
+robo/modelos/
+robo/fontes/
+__pycache__/
+*.wav
