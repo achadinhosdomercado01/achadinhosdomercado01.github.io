@@ -105,7 +105,11 @@ def main():
             falhas += 1
             print(f"nº {n}: não consegui ler os comentários: {e}")
             continue
-        print(f"nº {n}: {len(lista)} comentário(s)")
+        try:
+            total = http("GET", f"{GRAPH}/{media}", {"fields": "comments_count"}).get("comments_count")
+        except Exception:
+            total = "?"
+        print(f"nº {n}: {len(lista)} comentário(s) visíveis para o robô (o Instagram diz {total} no total)")
         for c in lista:
             cid, quem = c["id"], c.get("username", "")
             if cid in feitos or quem == eu or not pediu_link(c.get("text")):
