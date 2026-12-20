@@ -10,5 +10,23 @@ Página de links da bio + robô que faz vídeos de achadinhos (afiliados Mercado
 ## Ligar o site (uma vez só)
 Settings → Pages → Source: "Deploy from a branch" → Branch: `main` / `(root)` → Save.
 
+## Publicação automática (YouTube Shorts + Instagram Reels)
+Depois que o robô faz um vídeo, o fluxo **"Publicar vídeos no YouTube e Instagram"** (`robo/postar.py`) publica sozinho, como **público**, usando as legendas de `videos/<n>-legenda.txt`. O que já foi publicado fica em `videos/postados.json` (nunca posta duas vezes). Para publicar à mão: Actions → "Publicar vídeos…" → Run workflow.
+
+Sem as chaves abaixo, a rede é simplesmente pulada. Salve cada uma em **Settings → Secrets and variables → Actions → New repository secret**.
+
+**YouTube** (`YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`)
+1. Em https://console.cloud.google.com crie um projeto e ative a **YouTube Data API v3**.
+2. Tela de consentimento OAuth: tipo "Externo", adicione seu e-mail como usuário de teste e **publique o app** ("Em produção"; em modo de teste o token vence em 7 dias).
+3. Credenciais → Criar ID do cliente OAuth → **App para computador**. Copie o ID e a chave secreta.
+4. No seu computador: `python robo/pegar_token_youtube.py ID SECRETA`, entre com a conta do canal e copie o token que aparecer.
+5. **Atenção:** projetos novos da API não verificados pelo Google só conseguem enviar vídeos **privados**. Para sair público, peça a auditoria em https://support.google.com/youtube/contact/yt_api_form (o robô avisa no log se o vídeo ficou privado).
+
+**Instagram** (`IG_USER_ID`, `IG_ACCESS_TOKEN`)
+1. A conta precisa ser **profissional** (Criador de conteúdo ou Empresa).
+2. Em https://developers.facebook.com crie um app, adicione o produto **Instagram → API com login do Instagram** e, em "Gerar tokens de acesso", conecte a conta com a permissão `instagram_business_content_publish`.
+3. Copie o **ID da conta** (`IG_USER_ID`) e o **token** (`IG_ACCESS_TOKEN`). Esse token dura 60 dias: renove antes de vencer.
+4. O Instagram baixa o vídeo do site (GitHub Pages), então o site precisa estar ligado.
+
 ## Refazer um vídeo
 Actions → "Fazer vídeos dos produtos novos" → Run workflow → digite o número.

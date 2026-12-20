@@ -1,0 +1,199 @@
+"""Publica no YouTube (Shorts) e no Instagram (Reels) os vídeos de videos/ que ainda não foram publicados.
+
+Uso:  python robo/postar.py            -> publica todos os que faltam
+      python robo/postar.py 3          -> publica só o nº 3 (se ainda não foi)
+
+Segredos (variáveis de ambiente / GitHub Secrets). Sem os de uma rede, ela é pulada:
+  YouTube:   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
+  Instagram: IG_USER_ID, IG_ACCESS_TOKEN
+Opcional:    VIDEO_BASE_URL  (padrão: o site do GitHub Pages)
+
+O que já foi publicado fica anotado em videos/postados.json, para nunca postar duas vezes.
+"""
+import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VIDEOS = os.path.join(RAIZ, "videos")
+POSTADOS = os.path.join(VIDEOS, "postados.json")
+BASE_URL = os.environ.get("VIDEO_BASE_URL", "https://achadinhosdomercado01.github.io/videos/").rstrip("/") + "/"
+# "API do Instagram com login do Instagram" (não precisa de página do Facebook).
+# Se o seu token for do login do Facebook, defina IG_GRAPH_URL=https://graph.facebook.com/v21.0
+GRAPH = os.environ.get("IG_GRAPH_URL", "https://graph.instagram.com/v21.0").rstrip("/")
+
+
+# ---------- utilidades ----------
+def http(method, url, data=None, headers=None, timeout=120):
+    """Faz uma requisição e devolve (status, headers, corpo_bytes). Erros HTTP viram SystemExit com a mensagem."""
+    req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.headers, r.read()
+    except urllib.error.HTTPError as e:
+        corpo = e.read().decode("utf-8", "replace")
+        raise RuntimeError(f"{method} {url.split('?')[0]} -> HTTP {e.code}: {corpo[:800]}")
+
+
+def ler_legenda(n):
+    """Lê videos/<n>-legenda.txt e devolve {'instagram', 'yt_titulo', 'yt_descricao'}."""
+    txt = open(os.path.join(VIDEOS, f"{n}-legenda.txt"), encoding="utf-8").read()
+    partes, atual = {}, None
+    for linha in txt.splitlines():
+        s = linha.strip()
+        if s.startswith("=====") and s.endswith("====="):
+            atual = "instagram" if "INSTAGRAM" in s.upper() else "youtube" if "YOUTUBE" in s.upper() else None
+            partes[atual] = []
+            continue
+        if atual:
+            partes[atual].append(linha)
+    ig = "\n".join(partes.get("instagram", [])).strip()
+    yt = "\n".join(partes.get("youtube", []))
+    titulo, desc, campo = [], [], None
+    for linha in yt.splitlines():
+        s = linha.strip().upper()
+        if s.startswith("TÍTULO:") or s.startswith("TITULO:"):
+            campo = titulo; continue
+        if s.startswith("DESCRIÇÃO:") or s.startswith("DESCRICAO:"):
+            campo = desc; continue
+        if campo is not None:
+            campo.append(linha)
+    t = " ".join(x.strip() for x in titulo if x.strip())
+    t = t.replace("<", "").replace(">", "")[:100]  # regras do YouTube
+    d = "\n".join(desc).strip().replace("<", "").replace(">", "")[:5000]
+    if not ig or not t:
+        raise RuntimeError(f"legenda do nº {n} está incompleta")
+    return {"instagram": ig[:2200], "yt_titulo": t, "yt_descricao": d}
+
+
+def carregar_postados():
+    if os.path.exists(POSTADOS):
+        return json.load(open(POSTADOS, encoding="utf-8"))
+    return {}
+
+
+def salvar_postados(p):
+    with open(POSTADOS, "w", encoding="utf-8") as f:
+        json.dump(p, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write("\n")
+
+
+# ---------- YouTube ----------
+def youtube_token():
+    corpo = urllib.parse.urlencode({
+        "client_id": os.environ["YT_CLIENT_ID"],
+        "client_secret": os.environ["YT_CLIENT_SECRET"],
+        "refresh_token": os.environ["YT_REFRESH_TOKEN"],
+        "grant_type": "refresh_token",
+    }).encode()
+    _, _, r = http("POST", "https://oauth2.googleapis.com/token", corpo,
+                   {"Content-Type": "application/x-www-form-urlencoded"})
+    return json.loads(r)["access_token"]
+
+
+def postar_youtube(n, leg, token):
+    caminho = os.path.join(VIDEOS, f"{n}.mp4")
+    tamanho = os.path.getsize(caminho)
+    meta = {
+        "snippet": {"title": leg["yt_titulo"], "description": leg["yt_descricao"],
+                    "categoryId": "26", "defaultLanguage": "pt-BR"},
+        "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
+    }
+    _, h, _ = http("POST",
+                   "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+                   json.dumps(meta).encode(),
+                   {"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=UTF-8",
+                    "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(tamanho)})
+    destino = h["Location"]
+    with open(caminho, "rb") as f:
+        _, _, r = http("PUT", destino, f.read(),
+                       {"Authorization": f"Bearer {token}", "Content-Type": "video/mp4"}, timeout=900)
+    vid = json.loads(r)
+    status = vid.get("status", {}).get("privacyStatus")
+    if status != "public":
+        print(f"  AVISO: o YouTube deixou o vídeo como '{status}'. Projetos da API não verificados só podem "
+              "enviar vídeos privados; veja o README.")
+    return vid["id"]
+
+
+# ---------- Instagram ----------
+def esperar_url(url, tamanho, tentativas=30):
+    """Espera o GitHub Pages publicar o vídeo (até ~10 min)."""
+    for _ in range(tentativas):
+        try:
+            _, h, _ = http("HEAD", url, timeout=30)
+            if int(h.get("Content-Length", "0")) == tamanho:
+                return
+        except Exception:
+            pass
+        time.sleep(20)
+    raise RuntimeError(f"o vídeo não ficou disponível em {url}")
+
+
+def postar_instagram(n, leg):
+    uid, tok = os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"]
+    url = f"{BASE_URL}{n}.mp4"
+    esperar_url(url, os.path.getsize(os.path.join(VIDEOS, f"{n}.mp4")))
+    corpo = urllib.parse.urlencode({"media_type": "REELS", "video_url": url, "caption": leg["instagram"],
+                                    "share_to_feed": "true", "access_token": tok}).encode()
+    _, _, r = http("POST", f"{GRAPH}/{uid}/media", corpo)
+    container = json.loads(r)["id"]
+    for _ in range(60):  # até ~10 min processando
+        _, _, r = http("GET", f"{GRAPH}/{container}?" + urllib.parse.urlencode(
+            {"fields": "status_code,status", "access_token": tok}))
+        st = json.loads(r)
+        if st.get("status_code") == "FINISHED":
+            break
+        if st.get("status_code") in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram recusou o vídeo: {st}")
+        time.sleep(10)
+    else:
+        raise RuntimeError("Instagram demorou demais para processar o vídeo")
+    corpo = urllib.parse.urlencode({"creation_id": container, "access_token": tok}).encode()
+    _, _, r = http("POST", f"{GRAPH}/{uid}/media_publish", corpo)
+    return json.loads(r)["id"]
+
+
+# ---------- principal ----------
+def main():
+    so = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else None
+    tem_yt = all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
+    tem_ig = all(os.environ.get(k) for k in ("IG_USER_ID", "IG_ACCESS_TOKEN"))
+    if not tem_yt: print("YouTube: segredos não configurados, pulando.")
+    if not tem_ig: print("Instagram: segredos não configurados, pulando.")
+    if not (tem_yt or tem_ig):
+        return
+
+    numeros = sorted(int(f[:-4]) for f in os.listdir(VIDEOS) if f.endswith(".mp4") and f[:-4].isdigit())
+    if so:
+        numeros = [x for x in numeros if str(x) == so.strip()]
+    postados = carregar_postados()
+    token, falhas = None, 0
+
+    for n in numeros:
+        reg = postados.setdefault(str(n), {})
+        if not os.path.exists(os.path.join(VIDEOS, f"{n}-legenda.txt")):
+            print(f"nº {n}: sem legenda, pulando."); continue
+        leg = ler_legenda(n)
+        if tem_yt and "youtube" not in reg:
+            try:
+                token = token or youtube_token()
+                reg["youtube"] = postar_youtube(n, leg, token)
+                print(f"nº {n}: YouTube ok -> https://youtube.com/shorts/{reg['youtube']}")
+                salvar_postados(postados)
+            except Exception as e:
+                falhas += 1; print(f"nº {n}: YouTube FALHOU: {e}")
+        if tem_ig and "instagram" not in reg:
+            try:
+                reg["instagram"] = postar_instagram(n, leg)
+                print(f"nº {n}: Instagram ok -> id {reg['instagram']}")
+                salvar_postados(postados)
+            except Exception as e:
+                falhas += 1; print(f"nº {n}: Instagram FALHOU: {e}")
+        if not reg:
+            del postados[str(n)]
+    salvar_postados(postados)
+    if falhas:
+        raise SystemExit(f"{falhas} publicação(ões) falharam")
+
+
+if __name__ == "__main__":
+    main()
