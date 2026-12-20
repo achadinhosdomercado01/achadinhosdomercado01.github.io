@@ -20,7 +20,7 @@ POSTADOS = os.path.join(VIDEOS, "postados.json")
 BASE_URL = os.environ.get("VIDEO_BASE_URL", "https://achadinhosdomercado01.github.io/videos/").rstrip("/") + "/"
 # "API do Instagram com login do Instagram" (não precisa de página do Facebook).
 # Se o seu token for do login do Facebook, defina IG_GRAPH_URL=https://graph.facebook.com/v21.0
-GRAPH = os.environ.get("IG_GRAPH_URL", "https://graph.instagram.com/v21.0").rstrip("/")
+GRAPH = (os.environ.get("IG_GRAPH_URL") or "https://graph.instagram.com/v21.0").rstrip("/")
 
 
 # ---------- utilidades ----------
