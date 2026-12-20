@@ -36,3 +36,9 @@ Sem as chaves abaixo, a rede é simplesmente pulada. Salve cada uma em **Setting
 
 ## Refazer um vídeo
 Actions → "Fazer vídeos dos produtos novos" → Run workflow → digite o número.
+
+## Resposta automática do "EU QUERO" (Instagram)
+
+O workflow **Responder "EU QUERO" no Instagram** roda de 15 em 15 minutos (`robo/responder.py`). Quem comentar "quero" ou "link" num Reel recebe o link de afiliado do produto no **Direct**, e o comentário ganha uma resposta pública ("Te mandei o link no Direct! 📩"). Se o Direct falhar, a resposta pública manda procurar o nº no site. Cada comentário é respondido uma vez só (anotado em `videos/respondidos.json`).
+Para testar sem mandar nada: Actions → Responder "EU QUERO" → Run workflow → modo `teste`.
+No TikTok e no YouTube a resposta continua sendo à mão.
