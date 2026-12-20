@@ -1,4 +1,4 @@
-"""Publica no YouTube (Shorts) e no Instagram (Reels) os vídeos de videos/ que ainda não foram publicados.
+"""Publica no YouTube (Shorts), no Instagram (Reels) e no TikTok os vídeos de videos/ que ainda não foram publicados.
 
 Uso:  python robo/postar.py            -> publica todos os que faltam
       python robo/postar.py 3          -> publica só o nº 3 (se ainda não foi)
@@ -6,6 +6,7 @@ Uso:  python robo/postar.py            -> publica todos os que faltam
 Segredos (variáveis de ambiente / GitHub Secrets). Sem os de uma rede, ela é pulada:
   YouTube:   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
   Instagram: IG_USER_ID, IG_ACCESS_TOKEN
+  TikTok:    TT_CLIENT_KEY, TT_CLIENT_SECRET, TT_REFRESH_TOKEN
 Opcional:    VIDEO_BASE_URL  (padrão: o site do GitHub Pages)
 
 O que já foi publicado fica anotado em videos/postados.json, para nunca postar duas vezes.
@@ -152,21 +153,75 @@ def postar_instagram(n, leg):
     return json.loads(r)["id"]
 
 
+# ---------- TikTok ----------
+TT = "https://open.tiktokapis.com/v2"
+
+
+def tiktok_token():
+    corpo = urllib.parse.urlencode({
+        "client_key": os.environ["TT_CLIENT_KEY"], "client_secret": os.environ["TT_CLIENT_SECRET"],
+        "grant_type": "refresh_token", "refresh_token": os.environ["TT_REFRESH_TOKEN"],
+    }).encode()
+    _, _, r = http("POST", f"{TT}/oauth/token/", corpo, {"Content-Type": "application/x-www-form-urlencoded"})
+    r = json.loads(r)
+    if "access_token" not in r:
+        raise RuntimeError(f"TikTok não renovou o token: {r}")
+    return r["access_token"]
+
+
+def tt_post(caminho, token, dados):
+    _, _, r = http("POST", f"{TT}{caminho}", json.dumps(dados).encode(),
+                   {"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=UTF-8"})
+    r = json.loads(r)
+    if r.get("error", {}).get("code", "ok") != "ok":
+        raise RuntimeError(f"TikTok {caminho}: {r['error']}")
+    return r.get("data", {})
+
+
+def postar_tiktok(n, leg, token):
+    caminho = os.path.join(VIDEOS, f"{n}.mp4")
+    tamanho = os.path.getsize(caminho)
+    opcoes = tt_post("/post/publish/creator_info/query/", token, {}).get("privacy_level_options", [])
+    privacidade = "PUBLIC_TO_EVERYONE" if "PUBLIC_TO_EVERYONE" in opcoes else (opcoes or ["SELF_ONLY"])[-1]
+    if privacidade != "PUBLIC_TO_EVERYONE":
+        print(f"  AVISO: o TikTok só deixou publicar como '{privacidade}'. Apps ainda não aprovados pelo "
+              "TikTok só postam como privado; veja o README.")
+    d = tt_post("/post/publish/video/init/", token, {
+        "post_info": {"title": leg["instagram"], "privacy_level": privacidade,
+                      "disable_duet": False, "disable_comment": False, "disable_stitch": False},
+        "source_info": {"source": "FILE_UPLOAD", "video_size": tamanho,
+                        "chunk_size": tamanho, "total_chunk_count": 1},
+    })
+    with open(caminho, "rb") as f:
+        http("PUT", d["upload_url"], f.read(),
+             {"Content-Type": "video/mp4", "Content-Range": f"bytes 0-{tamanho - 1}/{tamanho}"}, timeout=900)
+    for _ in range(60):  # até ~10 min processando
+        st = tt_post("/post/publish/status/fetch/", token, {"publish_id": d["publish_id"]})
+        if st.get("status") == "PUBLISH_COMPLETE":
+            return d["publish_id"]
+        if st.get("status") == "FAILED":
+            raise RuntimeError(f"TikTok recusou o vídeo: {st.get('fail_reason')}")
+        time.sleep(10)
+    raise RuntimeError("TikTok demorou demais para processar o vídeo")
+
+
 # ---------- principal ----------
 def main():
     so = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else None
     tem_yt = all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
     tem_ig = all(os.environ.get(k) for k in ("IG_USER_ID", "IG_ACCESS_TOKEN"))
+    tem_tt = all(os.environ.get(k) for k in ("TT_CLIENT_KEY", "TT_CLIENT_SECRET", "TT_REFRESH_TOKEN"))
     if not tem_yt: print("YouTube: segredos não configurados, pulando.")
     if not tem_ig: print("Instagram: segredos não configurados, pulando.")
-    if not (tem_yt or tem_ig):
+    if not tem_tt: print("TikTok: segredos não configurados, pulando.")
+    if not (tem_yt or tem_ig or tem_tt):
         return
 
     numeros = sorted(int(f[:-4]) for f in os.listdir(VIDEOS) if f.endswith(".mp4") and f[:-4].isdigit())
     if so:
         numeros = [x for x in numeros if str(x) == so.strip()]
     postados = carregar_postados()
-    token, falhas = None, 0
+    token, tt_tok, falhas = None, None, 0
 
     for n in numeros:
         reg = postados.setdefault(str(n), {})
@@ -188,6 +243,14 @@ def main():
                 salvar_postados(postados)
             except Exception as e:
                 falhas += 1; print(f"nº {n}: Instagram FALHOU: {e}")
+        if tem_tt and "tiktok" not in reg:
+            try:
+                tt_tok = tt_tok or tiktok_token()
+                reg["tiktok"] = postar_tiktok(n, leg, tt_tok)
+                print(f"nº {n}: TikTok ok -> publish_id {reg['tiktok']}")
+                salvar_postados(postados)
+            except Exception as e:
+                falhas += 1; print(f"nº {n}: TikTok FALHOU: {e}")
         if not reg:
             del postados[str(n)]
     salvar_postados(postados)
