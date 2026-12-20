@@ -28,7 +28,7 @@ const code = q.get("code"), err = q.get("error");
 const $ = id => document.getElementById(id);
 if (code) {
   $("t").textContent = "Autorizado!";
-  $("m").textContent = "Copie o código abaixo e cole no terminal, onde o script está esperando.";
+  $("m").textContent = "Copie o código abaixo e cole na janelinha “Ligar o TikTok” (ou no terminal), onde o script está esperando.";
   $("c").value = code; $("c").hidden = false; $("b").hidden = false;
   $("b").onclick = () => navigator.clipboard.writeText(code).then(() => $("b").textContent = "Copiado!");
   history.replaceState(null, "", location.pathname);
