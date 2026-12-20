@@ -5,7 +5,6 @@ on:
   #   12:00 (almoço) e 19:00 (noite, o horário mais forte para Shorts e Reels)
   # o GitHub às vezes atrasa o agendamento uns minutos
   schedule:
-    - cron: "0 15 * * *"   # 12:00 em Brasília
     - cron: "0 22 * * *"   # 19:00 em Brasília
   # ou à mão: Actions -> "Publicar vídeos..." -> Run workflow
   workflow_dispatch:

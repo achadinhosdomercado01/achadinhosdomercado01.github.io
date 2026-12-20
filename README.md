@@ -11,7 +11,7 @@ Página de links da bio + robô que faz vídeos de achadinhos (afiliados Mercado
 Settings → Pages → Source: "Deploy from a branch" → Branch: `main` / `(root)` → Save.
 
 ## Publicação automática (YouTube Shorts + Instagram Reels + TikTok)
-O fluxo **"Publicar vídeos no YouTube, Instagram e TikTok"** (`robo/postar.py`) publica sozinho nos **melhores horários: 12:00 e 19:00 (Brasília)**, **1 vídeo por horário**, na ordem dos números (se tiver vários prontos, eles saem um a cada horário). Publica como **público**, usando as legendas de `videos/<n>-legenda.txt`. O que já foi publicado fica em `videos/postados.json` (nunca posta duas vezes). Para publicar na hora: Actions → "Publicar vídeos…" → Run workflow (publica todos os pendentes, ou só o número que você digitar). Para mudar os horários, edite as linhas `cron` em `.github/workflows/publicar.yml` (estão em UTC: horário de Brasília + 3).
+O fluxo **"Publicar vídeos no YouTube, Instagram e TikTok"** (`robo/postar.py`) publica sozinho **1 vídeo por dia, às 19:00 (Brasília)**, o melhor horário, na ordem dos números (se tiver vários prontos, sai um por dia). Publica como **público**, usando as legendas de `videos/<n>-legenda.txt`. O que já foi publicado fica em `videos/postados.json` (nunca posta duas vezes). Para publicar na hora: Actions → "Publicar vídeos…" → Run workflow (publica todos os pendentes, ou só o número que você digitar). Para mudar os horários, edite as linhas `cron` em `.github/workflows/publicar.yml` (estão em UTC: horário de Brasília + 3).
 
 Sem as chaves abaixo, a rede é simplesmente pulada. Salve cada uma em **Settings → Secrets and variables → Actions → New repository secret**.
 
