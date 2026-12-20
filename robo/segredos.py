@@ -4,18 +4,19 @@ import shutil, subprocess
 REPO = "achadinhosdomercado01/achadinhosdomercado01.github.io"
 
 
-def salvar(segredos):
+def salvar(segredos, log=print):
     """segredos: {"NOME": "valor"}. Devolve True se gravou todos."""
     if not shutil.which("gh"):
-        print("O GitHub CLI (gh) não está instalado: https://cli.github.com  (depois rode: gh auth login)")
+        log("O GitHub CLI (gh) não está instalado: https://cli.github.com  (depois rode: gh auth login)")
         return False
     ok = True
     for nome, valor in segredos.items():
         r = subprocess.run(["gh", "secret", "set", nome, "-R", REPO], input=valor.encode(),
-                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if r.returncode == 0:
-            print(f"  segredo {nome} salvo no GitHub")
+            log(f"  segredo {nome} salvo no GitHub")
         else:
             ok = False
-            print(f"  não consegui salvar {nome}: {r.stderr.decode(errors='replace').strip()}")
+            log(f"  não consegui salvar {nome}: {r.stderr.decode(errors='replace').strip()}")
     return ok
