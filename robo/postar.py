@@ -130,14 +130,38 @@ def esperar_url(url, tamanho, tentativas=30):
     raise RuntimeError(f"o vídeo não ficou disponível em {url}")
 
 
-def postar_instagram(n, leg):
-    uid, tok = os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"]
+def ig_container_upload(n, leg, uid, tok):
+    """Envia o arquivo direto para a Meta (upload "resumable"), sem a Meta precisar baixar do site."""
+    caminho = os.path.join(VIDEOS, f"{n}.mp4")
+    corpo = urllib.parse.urlencode({"media_type": "REELS", "upload_type": "resumable", "caption": leg["instagram"],
+                                    "share_to_feed": "true", "access_token": tok}).encode()
+    _, _, r = http("POST", f"{GRAPH}/{uid}/media", corpo)
+    resp = json.loads(r)
+    container = resp["id"]
+    versao = GRAPH.rsplit("/", 1)[-1]
+    destino = resp.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{versao}/{container}"
+    dados = open(caminho, "rb").read()
+    http("POST", destino, dados, {"Authorization": f"OAuth {tok}", "offset": "0",
+                                  "file_size": str(len(dados))}, timeout=900)
+    return container
+
+
+def ig_container_url(n, leg, uid, tok):
     url = f"{BASE_URL}{n}.mp4"
     esperar_url(url, os.path.getsize(os.path.join(VIDEOS, f"{n}.mp4")))
     corpo = urllib.parse.urlencode({"media_type": "REELS", "video_url": url, "caption": leg["instagram"],
                                     "share_to_feed": "true", "access_token": tok}).encode()
     _, _, r = http("POST", f"{GRAPH}/{uid}/media", corpo)
-    container = json.loads(r)["id"]
+    return json.loads(r)["id"]
+
+
+def postar_instagram(n, leg):
+    uid, tok = os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"]
+    try:
+        container = ig_container_upload(n, leg, uid, tok)
+    except Exception as e:
+        print(f"  envio direto ao Instagram falhou ({e}); tentando pelo link do site")
+        container = ig_container_url(n, leg, uid, tok)
     for _ in range(60):  # até ~10 min processando
         _, _, r = http("GET", f"{GRAPH}/{container}?" + urllib.parse.urlencode(
             {"fields": "status_code,status", "access_token": tok}))
