@@ -321,12 +321,22 @@ def fazer(p, foto_img, saida):
     pr.stdin.close(); pr.wait(); os.remove(wav)
     if pr.returncode: raise SystemExit("ffmpeg falhou")
 
+SITE = "https://achadinhosdomercado01.github.io/"
+
 def legenda_post(p):
     _, _, X = roteiro(p)
     curto = p.get("nome_curto") or "achado"
-    tags = "#achadinhos #mercadolivre #promoção #achadosdodia #" + "".join(ch for ch in curto.lower() if ch.isalnum())
-    return (f"Acharam que custou R$ {X['falso']}… 😱 Foi R$ {int(X['preco'])}! {p['titulo']}\n"
-            + (f"👉 Comenta EU QUERO que eu te mando o link! (nº {X['n']})\n{tags}\n" if CHAMADA == "eu_quero" else f"👉 Link na bio, procure o nº {X['n']}!\n{tags}\n"))
+    tag = "".join(ch for ch in curto.lower() if ch.isalnum())
+    cta = (f"👉 Comenta EU QUERO que eu te mando o link! (nº {X['n']})" if CHAMADA == "eu_quero"
+           else f"👉 Link na bio, procure o nº {X['n']}!")
+    gancho = f"Acharam que custou R$ {X['falso']}… 😱 Foi R$ {int(X['preco'])}!"
+    return (f"===== INSTAGRAM (Reels) =====\n"
+            f"{gancho} {p['titulo']}\n{cta}\n"
+            f"#achadinhos #achadinhosdomercadolivre #mercadolivre #promoção #ofertas #{tag}\n\n"
+            f"===== YOUTUBE (Shorts) =====\n"
+            f"TÍTULO:\n{gancho} #shorts\n\n"
+            f"DESCRIÇÃO:\n{p['titulo']}\n{cta}\nTodos os achados: {SITE}\n"
+            f"#achadinhos #mercadolivre #ofertas #{tag}\n")
 
 def abrir_imagem(src):
     if src.startswith("http"):
