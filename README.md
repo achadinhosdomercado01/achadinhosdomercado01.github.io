@@ -31,8 +31,8 @@ Sem as chaves abaixo, a rede é simplesmente pulada. Salve cada uma em **Setting
 **TikTok** (`TT_CLIENT_KEY`, `TT_CLIENT_SECRET`, `TT_REFRESH_TOKEN`)
 1. Em https://developers.tiktok.com crie um app, adicione os produtos **Login Kit** e **Content Posting API** (com "Direct Post" ligado) e os escopos `user.info.basic` e `video.publish`.
 2. No Login Kit, cadastre o Redirect URI: `https://achadinhosdomercado01.github.io/tiktok.html`.
-3. No seu computador: `python robo/pegar_token_tiktok.py`. Ele pede o Client key e o Client secret, abre o TikTok para você autorizar, e você cola o código que a página mostrar. Os 3 segredos vão para o GitHub sozinhos. O token vale 1 ano.
-4. **Atenção:** até o TikTok aprovar o app (auditoria em "App review"), os vídeos saem como **privados** (só você vê). O robô avisa no log.
+3. No seu computador: `pythonw robo/pegar_token_tiktok.py --janela` (ou `python robo/pegar_token_tiktok.py` no terminal). Ele pede o Client key e o Client secret, abre o TikTok para você autorizar, e você cola o código que a página mostrar. Os 3 segredos vão para o GitHub sozinhos. O token vale 1 ano.
+4. **Atenção:** o app está em modo **Sandbox** e não foi para a revisão do TikTok (o TikTok costuma recusar apps que postam sozinhos). Por isso os vídeos saem como **privados**: abra o vídeo no app do TikTok e mude a privacidade para "Todos" (1 toque por vídeo).
 
 ## Refazer um vídeo
 Actions → "Fazer vídeos dos produtos novos" → Run workflow → digite o número.

@@ -33,9 +33,10 @@ Copie o texto entre as linhas e cole no Claude do Chrome (ou agende para rodar t
    - As vantagens têm que ser curtas (até 3 palavras) e verdadeiras, tiradas do anúncio.
    - Clique em "Commit changes" para salvar.
 7. Espere uns 5 minutos. O robô do GitHub faz o vídeo sozinho. Ele aparece em
-   https://github.com/achadinhosdomercado01/achadinhosdomercado01.github.io/tree/main/videos como `NÚMERO.mp4`, junto com `NÚMERO8. Baixe o vídeo `NÚMERO.mp4` (abra o arquivo e clique no botão de download) e abra o `NÚMERO-legenda.txt` para copiar as legendas.
-9. **Instagram (Reels):** abra https://www.instagram.com , clique em "Criar" (+) → "Publicação". Me avise para eu escolher o arquivo do vídeo. Escolha o corte original (9:16), avance e cole o texto da parte "INSTAGRAM" do arquivo de legenda. Antes de clicar em "Compartilhar", me mostre e espere eu confirmar.
-10. **YouTube (Shorts):** abra https://studio.youtube.com , clique em "Criar" → "Enviar vídeos". Me avise para eu escolher o arquivo. Cole o TÍTULO e a DESCRIÇÃO da parte "YOUTUBE" do arquivo de legenda. Em público-alvo marque "Não, não é conteúdo para crianças". Em visibilidade escolha "Público". Antes de clicar em "Publicar", me mostre e espere eu confirmar.
+   https://github.com/achadinhosdomercado01/achadinhosdomercado01.github.io/tree/main/videos como `NÚMERO.mp4`, junto com `NÚMERO-legenda.txt`.
+8. Abra o vídeo `NÚMERO.mp4` e o `NÚMERO-legenda.txt` para conferir se ficaram bons (não precisa baixar: o robô posta sozinho).
+9. **Publicação (automática):** não poste à mão. O robô do GitHub publica sozinho às **12h e às 19h**, 1 vídeo por horário, no YouTube Shorts, no Instagram Reels e no TikTok. Para conferir, abra https://github.com/achadinhosdomercado01/achadinhosdomercado01.github.io/actions e veja se "Publicar vídeos…" ficou verde; o que já saiu fica em `videos/postados.json`.
+10. **TikTok (1 toque):** o vídeo chega no TikTok como **privado** ("Só eu"). No celular, abra o TikTok → Perfil → o vídeo novo → "..." → Configurações de privacidade → "Todos". Pronto, ficou público.
 11. Depois de publicar, durante o dia, veja os comentários "EU QUERO":
     - Instagram: responda por Direct com o link do site https://achadinhosdomercado01.github.io/ (procure o número do produto).
     - YouTube: responda o comentário com "Mandei! O link está no meu perfil, procure o nº NÚMERO 😉" (não cole links em comentários do YouTube, ele esconde).
