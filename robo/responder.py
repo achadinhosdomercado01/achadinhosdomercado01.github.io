@@ -112,6 +112,10 @@ def main():
         print(f"nº {n}: {len(lista)} comentário(s) visíveis para o robô (o Instagram diz {total} no total)")
         for c in lista:
             cid, quem = c["id"], c.get("username", "")
+            if not valer:
+                motivo = ("já respondido" if cid in feitos else "é da própria conta" if quem == eu
+                          else "pede o link" if pediu_link(c.get("text")) else "não pede o link")
+                print(f"  comentário de @{quem}: \"{c.get('text', '')[:60]}\" -> {motivo}")
             if cid in feitos or quem == eu or not pediu_link(c.get("text")):
                 continue
             nome = prod.get("nome_curto") or "produto"
