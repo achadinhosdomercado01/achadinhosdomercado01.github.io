@@ -14,6 +14,8 @@ FONTES = os.path.join(AQUI, "fontes")
 MODELOS = os.path.join(AQUI, "modelos")
 W, H, FPS = 1080, 1920, 30
 VOZ = os.environ.get("VOZ", "pf_dora")
+# Final do vídeo: "eu_quero" (comenta EU QUERO) ou "bio" (link na bio, quando o TikTok liberar o link)
+CHAMADA = os.environ.get("CHAMADA", "eu_quero")
 
 # ---------- recursos (baixados uma vez) ----------
 def baixar(url, dest):
@@ -173,9 +175,9 @@ def roteiro(p):
             reais(preco) + "!",
             "! ".join(v) + "!",
             "Agora é disputa! Todo mundo quer um!",
-            f"Corre! Link na bio, número {n}, antes que acabe!"]
+            (f"Corre! Comenta eu quero, que eu te mando o link!" if CHAMADA == "eu_quero" else f"Corre! Link na bio, número {n}, antes que acabe!")]
     legenda = [f"Todo mundo achou que custou R$ {falso}!", "Olha o capricho disso!", "Aí perguntaram: quanto foi?",
-               "E a resposta foi...", f"R$ {int(preco)}!", " ".join(x + "!" for x in v), "Todo mundo quer um!", "Corre! Link na bio!"]
+               "E a resposta foi...", f"R$ {int(preco)}!", " ".join(x + "!" for x in v), "Todo mundo quer um!", ("Comenta EU QUERO!" if CHAMADA == "eu_quero" else "Corre! Link na bio!")]
     return fala, legenda, dict(falso=falso, preco=preco, antigo=antigo, off=o, vant=v, n=n)
 
 def narrar(frases, pasta):
@@ -254,13 +256,17 @@ def fazer(p, foto_img, saida):
         rays(d, W / 2, H / 2, t * 2, ORANGE if fl else GOLD, GOLD if fl else ORANGE); confetti(d, lt)
         stamp(im, "CORRE!", 260, back(lt * 3), bg=RED, fg=WHITE, size=200, rot=-6)
         F.card(im, W / 2, 820, int(520 * (1 + .06 * math.sin(lt * 10))), rot=4, t=t, maxh=560)
+        if CHAMADA == "eu_quero":
+            stamp(im, "COMENTA \"EU QUERO\"", 1260, back((lt - .4) * 3) * (1 + .05 * math.sin(lt * 10)), bg=NAVY, fg=GOLD, size=110, rot=0)
+            stamp(im, "que eu te mando o link!", 1420, back((lt - .8) * 3), bg=WHITE, fg=DK, size=70, rot=0)
+            return
         stamp(im, f"LINK NA BIO · Nº {X['n']}", 1300, back((lt - .4) * 3) * (1 + .05 * math.sin(lt * 10)), bg=NAVY, fg=GOLD, size=110, rot=0)
         a = int(40 * math.sin(lt * 10)); ImageDraw.Draw(im).polygon([(W / 2 - 80, 1440 + a), (W / 2 + 80, 1440 + a), (W / 2, 1560 + a)], fill=WHITE, outline=DK, width=8)
     FNS = [c1, c2, c3, c4, c5, c6, c7, c8]
 
     def cap(im, word, sc):
         f = A(118 * sc); d = ImageDraw.Draw(im); wd = word.upper(); w = d.textlength(wd, font=f)
-        hot = any(ch.isdigit() for ch in word) or wd.strip("!.,") in ("CORRE", "BIO", "R$")
+        hot = any(ch.isdigit() for ch in word) or wd.strip("!.,") in ("CORRE", "BIO", "R$", "EU", "QUERO")
         if hot: d.rounded_rectangle(((W - w) / 2 - 24, 1748, (W + w) / 2 + 24, 1748 + 150 * sc), 30, fill=GOLD)
         d.text(((W - w) / 2, 1745), wd, font=f, fill=DK if hot else WHITE, stroke_width=0 if hot else 12, stroke_fill=DK)
 
@@ -320,7 +326,7 @@ def legenda_post(p):
     curto = p.get("nome_curto") or "achado"
     tags = "#achadinhos #mercadolivre #promoção #achadosdodia #" + "".join(ch for ch in curto.lower() if ch.isalnum())
     return (f"Acharam que custou R$ {X['falso']}… 😱 Foi R$ {int(X['preco'])}! {p['titulo']}\n"
-            f"👉 Link na bio, procure o nº {X['n']}!\n{tags}\n")
+            + (f"👉 Comenta EU QUERO que eu te mando o link! (nº {X['n']})\n{tags}\n" if CHAMADA == "eu_quero" else f"👉 Link na bio, procure o nº {X['n']}!\n{tags}\n"))
 
 def abrir_imagem(src):
     if src.startswith("http"):
