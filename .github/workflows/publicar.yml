@@ -39,9 +39,11 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_GRAPH_URL: ${{ secrets.IG_GRAPH_URL }}
-          TT_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
-          TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
-          TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
+          # TikTok: a API só posta em conta privada sem auditoria; o TikTok é postado à mão (ou pelo Chrome).
+          # Para religar, volte as 3 linhas TT_ abaixo.
+          # TT_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+          # TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+          # TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
           # nos horários agendados publica 1 vídeo; à mão (Run workflow) publica todos os pendentes
           LIMITE: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: python robo/postar.py ${{ github.event.inputs.numero }}
