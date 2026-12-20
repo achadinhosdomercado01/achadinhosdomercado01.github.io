@@ -11,5 +11,31 @@
     "vantagens": ["À prova d'água", "Brilha no escuro", "Nota 4.9"],
     "imagem": "imgs/1.jpg",
     "link": "https://meli.la/1oYtPYu"
+  },
+  {
+    "n": 2,
+    "data": "2026-12-20",
+    "titulo": "Embaralhador Automático Cartas Jogos, baralho, uno, poker e etc",
+    "nome_curto": "embaralhador",
+    "categoria": "Brinquedos e Jogos",
+    "preco": 34.43,
+    "preco_antigo": 38.00,
+    "avaliacao": "4.7 · +10mil vendidos",
+    "vantagens": ["Embaralha automático", "Dois baralhos", "Compacto"],
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_946509-MLA111286541504_052026-O.webp",
+    "link": "https://meli.la/26Reu38"
+  },
+  {
+    "n": 3,
+    "data": "2026-12-20",
+    "titulo": "Kit 3 Potes De Vidro 810ml - Tampa De Rolha Cantinho Do Café Cor Café Açúcar Leite Em Pó",
+    "nome_curto": "potes de vidro",
+    "categoria": "Casa",
+    "preco": 35.89,
+    "preco_antigo": 57.90,
+    "avaliacao": "4.8 · +1000 vendidos",
+    "vantagens": ["Vidro hermético", "Tampa de cortiça", "Adesivos inclusos"],
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_718445-MLA111451903404_052026-O.webp",
+    "link": "https://meli.la/2bFZsto"
   }
 ]
