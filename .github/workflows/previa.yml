@@ -1,0 +1,28 @@
+name: Prévia da animação
+on:
+  push:
+    branches: [previa-animacao]
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q -r robo/requirements.txt
+      - run: |
+          python - <<'PY'
+          import json, sys
+          sys.path.insert(0, "robo")
+          import fazer_video as fv
+          fv.recursos()
+          p = [x for x in json.load(open("produtos.json", encoding="utf-8")) if x["n"] == 3][0]
+          fv.fazer(p, fv.abrir_imagem(p["imagem"]), "previa.mp4")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previa
+          path: previa.mp4

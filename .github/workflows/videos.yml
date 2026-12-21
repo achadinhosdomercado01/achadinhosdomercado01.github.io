@@ -34,7 +34,7 @@ jobs:
           path: |
             robo/modelos
             robo/fontes
-          key: robo-recursos-v1
+          key: robo-recursos-v2
       - name: Instalar bibliotecas
         run: pip install -q -r robo/requirements.txt
       - name: Fazer vídeos
