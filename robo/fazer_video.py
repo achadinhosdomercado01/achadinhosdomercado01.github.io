@@ -13,7 +13,9 @@ AQUI = os.path.join(RAIZ, "robo")
 FONTES = os.path.join(AQUI, "fontes")
 MODELOS = os.path.join(AQUI, "modelos")
 W, H, FPS = 1080, 1920, 30
-VOZ = os.environ.get("VOZ", "pf_dora")
+# Voz: Microsoft (edge-tts), homem animado. Se falhar, usa a voz antiga (Kokoro, "pf_dora").
+VOZ = os.environ.get("VOZ", "pt-BR-AntonioNeural")
+VOZ_RITMO, VOZ_TOM = os.environ.get("VOZ_RITMO", "+20%"), os.environ.get("VOZ_TOM", "+4Hz")
 # Final do vídeo: "eu_quero" (comenta EU QUERO) ou "bio" (link na bio, quando o TikTok liberar o link)
 CHAMADA = os.environ.get("CHAMADA", "eu_quero")
 
@@ -27,9 +29,15 @@ def baixar(url, dest):
             f.write(r.read())
     return dest
 
+EMOJIS = {"choque": "1f631", "fogo": "1f525", "dinheiro": "1f911", "amei": "1f60d", "pensando": "1f914", "olhos": "1f440",
+          "baixo": "1f447", "balao": "1f4ac", "ok": "2705", "mao": "1f64b", "voando": "1f4b8", "carrinho": "1f6d2",
+          "brilho": "2728", "boom": "1f4a5", "estrela": "1f929", "saco": "1f4b0"}
+
 def recursos():
     baixar("https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf", f"{FONTES}/Anton.ttf")
     baixar("https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf", f"{FONTES}/Inter.ttf")
+    for c in EMOJIS.values():  # emojis 3D do Google (Noto), 512 px
+        baixar(f"https://raw.githubusercontent.com/googlefonts/noto-emoji/main/3D/png/512/emoji_u{c}.png", f"{FONTES}/emoji/{c}.png")
     baixar("https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx", f"{MODELOS}/kokoro.onnx")
     baixar("https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin", f"{MODELOS}/voices.bin")
 
@@ -160,132 +168,232 @@ def reais(v):
     from num2words import num2words
     return num2words(int(round(v)), lang="pt_BR") + " reais"
 
+def historia_padrao(p, X):
+    """Quando o produto não tem "historia" no produtos.json: gancho de preço genérico."""
+    curto = p.get("nome_curto") or "achado"
+    return {"gancho": {"fala": f"Para tudo! Olha esse {curto}!", "texto": "PARA TUDO!", "emojis": ["😱", "👀"]},
+            "problema": {"fala": "Todo mundo me pergunta onde eu comprei.", "texto": "ONDE VOCÊ COMPROU?!", "emojis": ["🤔", "🙋"]},
+            "virada": {"fala": "Achei no Mercado Livre!", "texto": "ACHEI NO MERCADO LIVRE", "emojis": ["🛒", "✨"]},
+            "produto": {"fala": f"Olha o capricho desse {curto}!", "texto": curto.upper()}}
+
 def roteiro(p):
-    curto = p.get("nome_curto") or "produto"
+    """Mini-história: gancho (problema) -> problema -> virada -> produto -> vantagens -> preço -> chamada."""
     preco = float(p["preco"]); antigo = float(p.get("preco_antigo") or preco * 1.6)
-    falso = int(math.ceil(antigo * 1.5 / 50) * 50)
     v = (p.get("vantagens") or ["Qualidade top", "Super prático", "Muito bem avaliado"])[:3]
     while len(v) < 3: v.append("Muito bem avaliado")
     o = int(round((1 - preco / antigo) * 100)) if antigo > preco else 0
-    n = p["n"]
-    fala = [f"Todo mundo achou que esse {curto} custou {reais(falso)}!",
-            "Olha o capricho disso!",
-            "Aí perguntaram: quanto foi?",
-            "E a resposta foi...",
-            reais(preco) + "!",
-            "! ".join(v) + "!",
-            "Agora é disputa! Todo mundo quer um!",
-            (f"Corre! Comenta eu quero, que eu te mando o link!" if CHAMADA == "eu_quero" else f"Corre! Link na bio, número {n}, antes que acabe!")]
-    legenda = [f"Todo mundo achou que custou R$ {falso}!", "Olha o capricho disso!", "Aí perguntaram: quanto foi?",
-               "E a resposta foi...", f"R$ {int(preco)}!", " ".join(x + "!" for x in v), "Todo mundo quer um!", ("Comenta EU QUERO!" if CHAMADA == "eu_quero" else "Corre! Link na bio!")]
-    return fala, legenda, dict(falso=falso, preco=preco, antigo=antigo, off=o, vant=v, n=n)
+    X = dict(preco=preco, antigo=antigo, off=o, vant=v, n=p["n"])
+    h = p.get("historia") or historia_padrao(p, X)
+    cena = lambda tipo, c: dict(tipo=tipo, fala=c["fala"], legenda=c.get("legenda") or c["fala"],
+                                texto=(c.get("texto") or "").upper(), emojis=c.get("emojis") or [])
+    cenas = [cena(t, h[t]) for t in ("gancho", "problema", "virada", "produto")]
+    cenas.append(dict(tipo="vantagens", fala="! ".join(v) + "!", legenda=" ".join(x + "!" for x in v), texto="", emojis=["✅"]))
+    cenas.append(dict(tipo="preco", fala=f"E o melhor: só {reais(preco)}!", legenda=f"E o melhor: só R$ {int(preco)}!", texto="", emojis=["🤑", "🔥"]))
+    cta = ("Comenta eu quero, que eu te mando o link!" if CHAMADA == "eu_quero" else f"Link na bio, número {p['n']}!")
+    cenas.append(dict(tipo="cta", fala=cta, legenda=("Comenta EU QUERO que eu te mando o link!" if CHAMADA == "eu_quero" else f"Link na bio, nº {p['n']}!"),
+                      texto="", emojis=["💬", "👇"]))
+    X["gancho"] = h["gancho"]["texto"] if h["gancho"].get("texto") else h["gancho"]["fala"]
+    X["titulo_yt"] = h.get("titulo")
+    return cenas, X
 
 def narrar(frases, pasta):
-    import soundfile as sf
+    if os.environ.get("PREVIA") == "1":  # sem voz: só para ver o visual
+        return [(24000, np.zeros(int(24000 * (0.45 + 0.3 * len(f.split()))))) for f in frases]
+    try:
+        return narrar_edge(frases)
+    except Exception as e:
+        print("voz da Microsoft falhou, usando a voz antiga:", e)
     from kokoro_onnx import Kokoro
     k = Kokoro(f"{MODELOS}/kokoro.onnx", f"{MODELOS}/voices.bin")
     out = []
     for i, f in enumerate(frases):
-        a, sr = k.create(f, voice=VOZ, speed=1.15, lang="pt-br")
+        a, sr = k.create(f, voice="pf_dora", speed=1.15, lang="pt-br")
         out.append((sr, np.asarray(a, dtype=float)))
     return out
 
+def narrar_edge(frases):
+    import asyncio, tempfile, edge_tts
+    sr = 24000; out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, f in enumerate(frases):
+            mp3 = os.path.join(tmp, f"{i}.mp3")
+            for tentativa in range(3):
+                try:
+                    asyncio.run(edge_tts.Communicate(f, VOZ, rate=VOZ_RITMO, pitch=VOZ_TOM).save(mp3)); break
+                except Exception:
+                    if tentativa == 2: raise
+            pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", mp3, "-f", "s16le", "-ac", "1", "-ar", str(sr), "-"],
+                                 capture_output=True, check=True).stdout
+            a = np.frombuffer(pcm, dtype=np.int16).astype(float) / 32768
+            nz = np.nonzero(np.abs(a) > 0.01)[0]  # corta o silêncio do começo e do fim
+            if len(nz): a = a[max(0, nz[0] - 600):nz[-1] + 1200]
+            out.append((sr, a / (np.abs(a).max() or 1) * .9))
+    return out
+
 # ---------- vídeo ----------
+_EMO = {}
+def codigo_emoji(e):
+    if e in EMOJIS: return EMOJIS[e]
+    return "_".join(f"{ord(c):x}" for c in e if ord(c) != 0xFE0F)
+
+def carregar_emoji(e):
+    if e not in _EMO:
+        c = codigo_emoji(e); dest = f"{FONTES}/emoji/{c}.png"
+        try:
+            baixar(f"https://raw.githubusercontent.com/googlefonts/noto-emoji/main/3D/png/512/emoji_u{c}.png", dest)
+            _EMO[e] = Image.open(dest).convert("RGBA")
+        except Exception as erro:
+            print("emoji não encontrado:", e, erro); _EMO[e] = None
+    return _EMO[e]
+
+def emoji(im, nome, cx, cy, size, rot=0):
+    """Cola um emoji 3D (Noto) centrado em (cx, cy). nome = apelido de EMOJIS ou o próprio emoji."""
+    size = int(size); e = carregar_emoji(nome)
+    if size < 8 or e is None: return
+    e = e.resize((size, size), Image.LANCZOS)
+    if rot: e = e.rotate(rot, resample=Image.BICUBIC, expand=True)
+    im.paste(e, (int(cx - e.width / 2), int(cy - e.height / 2)), e)
+
+def pop(x):
+    """0 -> 1 com exagero (entra "estourando")."""
+    return back(x) if x > 0 else 0
+
 def fazer(p, foto_img, saida):
-    fala, CAPS, X = roteiro(p)
-    VO = narrar(fala, None)
+    CENAS, X = roteiro(p)
+    VO = narrar([c["fala"] for c in CENAS], None)
     SPK = [len(v) / sr for sr, v in VO]
-    DURS = [SPK[i] + (0.9 if i != 3 else 0.6) for i in range(8)]; DURS[7] += 0.8
+    NC = len(CENAS)
+    DURS = [SPK[i] + (0.35 if i < 2 else 0.6) for i in range(NC)]; DURS[5] += 0.5; DURS[6] += 1.0
     starts = list(np.cumsum([0] + DURS[:-1])); DUR = sum(DURS)
+    # volume da voz em cada instante (os emojis "falam" pulando com a voz)
+    ENV = []
+    for sr, v in VO:
+        jan = max(1, sr // FPS); a = np.abs(v[:len(v) // jan * jan]).reshape(-1, jan).mean(1) if len(v) >= jan else np.zeros(1)
+        ENV.append(a / (a.max() or 1))
+    def voz(k, lt):
+        i = int((lt - .15) * FPS); e = ENV[k]
+        return float(e[i]) if 0 <= i < len(e) else 0.0
     F = Foto(foto_img)
+    BEAT = 60 / 128
     random.seed(5)
-    conf = [(random.uniform(0, W), random.uniform(-H, 0), random.uniform(400, 900), random.choice([GOLD, PINK, CYAN, WHITE, ORANGE]), random.uniform(0, 6)) for _ in range(160)]
+    conf = [(random.uniform(0, W), random.uniform(-H, 0), random.uniform(500, 1100), random.choice([GOLD, PINK, CYAN, WHITE, ORANGE, (47, 191, 113)]), random.uniform(0, 6)) for _ in range(200)]
+    vg = Image.new("L", (W // 4, H // 4), 0); ImageDraw.Draw(vg).ellipse((-60, -40, W // 4 + 60, H // 4 + 40), fill=255)
+    VIG = vg.filter(ImageFilter.GaussianBlur(40)).resize((W, H)).point(lambda v: int((255 - v) * .6))
+    PRETO = Image.new("RGB", (W, H), (0, 0, 0)); BRANCO = Image.new("RGB", (W, H), WHITE)
+
+    def batida(t):
+        return math.exp(-((t % BEAT) / BEAT) * 6)
     def confetti(d, lt):
         for x0, y0, v, c, r in conf:
             y = y0 + v * lt
             if 0 < y < H:
-                x = x0 + 40 * math.sin(lt * 4 + r); d.rectangle((x, y, x + 20, y + 32), fill=c)
-    def c1(im, d, t, lt):
-        rays(d, W / 2, 900, t * .6, (255, 225, 90), GOLD); floor(d, GOLD)
-        person(d, W // 2, 1650, 1.2, mood="happy", arm=.75 + .25 * math.sin(lt * 7), bob=abs(math.sin(lt * 7)) * 14)
-        person(d, 170, 1690, .85, mood="wow", look=1, bob=abs(math.sin(lt * 9)) * 24, **GIRL)
-        person(d, 910, 1690, .9, mood="wow", look=-1, bob=abs(math.sin(lt * 9 + 1)) * 24, **OLD)
-        F.card(im, W / 2 + 20, 640 + 12 * math.sin(lt * 3), 380, rot=6 * math.sin(lt * 2), t=t, maxh=330); d = ImageDraw.Draw(im)
-        sparkles(d, t, W / 2 + 20, 640, 280, 10)
-        stamp(im, f"R$ {X['falso']}?!", 300, back(lt * 2.5), bg=WHITE, fg=RED, size=170, rot=-5)
-    def c2(im, d, t, lt):
-        rays(d, W / 2, 850, -t * 1.2, (110, 235, 255), CYAN)
-        F.card(im, W / 2, 850, int(820 * back(lt * 2.2) * (1 + .04 * math.sin(lt * 12))), rot=math.sin(lt * 5) * 4, t=t, maxh=1000)
-        sparkles(ImageDraw.Draw(im), t, W / 2, 850, 500, 14)
-    def c3(im, d, t, lt):
-        rays(d, W / 2, 1000, t * .5, (255, 150, 200), PINK); floor(d, PINK)
-        person(d, 330, 1650, 1.1, mood="ok", arm=.6)
-        person(d, 780, 1650, 1.0, shirt=(240, 140, 60), hair=(70, 45, 30), mood="wow", look=-1, bob=abs(math.sin(lt * 8)) * 20)
-        F.card(im, 330, 640 + 10 * math.sin(lt * 3), 300, rot=-6, t=t, maxh=280)
-        bubble(im, "QUANTO FOI?", 700, 260, back(lt * 3), tail="r")
-    def c4(im, d, t, lt):
-        d.rectangle((0, 0, W, H), fill=(8, 8, 20))
-        d.polygon([(W / 2 - 120, 0), (W / 2 + 120, 0), (W / 2 + 420, 1700), (W / 2 - 420, 1700)], fill=(60, 60, 90)); d.ellipse((W / 2 - 420, 1620, W / 2 + 420, 1780), fill=(80, 80, 110))
-        person(d, W // 2, 1700, 1.2 * (1 + 0.15 * ease(lt / 1.5)), mood="happy")
-        F.card(im, W / 2, 520, int(300 * (1 + .1 * ease(lt))), t=t, maxh=300)
-        bubble(im, "...", W / 2 + 260, 160, back(lt * 3))
-    def c5(im, d, t, lt):
-        rays(d, W / 2, 900, t * 2, (255, 90, 90), RED); confetti(d, lt)
-        stamp(im, f"R$ {int(X['antigo'])}", 380, 1, bg=WHITE, fg=(120, 120, 120), size=120, rot=4)
-        d.line((300, 330, 780, 440), fill=DK, width=22)
-        stamp(im, f"R$ {int(X['preco'])}!", 820, back(lt * 3) * (1 + .06 * math.sin(lt * 14)), bg=GOLD, fg=DK, size=260, rot=-6)
-        F.card(im, W / 2, 1330, 360, rot=-4 + 4 * math.sin(lt * 5), t=t, maxh=330); d = ImageDraw.Draw(im)
-        person(d, 200, 1780, .8, mood="wow", bob=abs(math.sin(lt * 10)) * 60, **GIRL)
-        person(d, 880, 1780, .85, mood="wow", bob=abs(math.sin(lt * 10 + 1)) * 60, **OLD)
-        if X["off"]: stamp(im, f"{X['off']}% OFF", 1120, back((lt - .5) * 3), bg=(47, 191, 113), fg=WHITE, size=100, rot=8)
-    def c6(im, d, t, lt):
-        sp = SPK[5]; k = min(2, int(lt / (sp / 3))); kk = lt - k * sp / 3
-        cols = [(CYAN, (110, 235, 255)), (PINK, (255, 90, 160)), (GOLD, (255, 225, 90))][k]
-        rays(d, W / 2, 850, t * 1.5, cols[1], cols[0])
-        F.card(im, W / 2, 880, int(640 * (1 + .06 * math.sin(lt * 12))), rot=(-6, 6, -3)[k], t=t, maxh=820)
-        stamp(im, X["vant"][k].upper(), 240, back(kk * 3), bg=WHITE, fg=DK, size=120, rot=(-4, 4, -3)[k])
-    def c7(im, d, t, lt):
-        rays(d, W / 2, 1000, t * .8, (255, 225, 90), GOLD); floor(d, GOLD)
-        person(d, W // 2, 1650, 1.1, mood="happy", arm=.75 + .25 * math.sin(lt * 8), bob=abs(math.sin(lt * 8)) * 16)
-        for x, kw in ((190, GIRL), (890, OLD)):
-            person(d, x + int(math.sin(lt * 14 + x) * 20), 1690, .9, mood="wow", look=1 if x < 500 else -1, bob=abs(math.sin(lt * 10 + x)) * 30, **kw)
-        F.card(im, W / 2, 680 + 14 * math.sin(lt * 4), 330, rot=5 * math.sin(lt * 3), t=t, maxh=300)
-        stamp(im, "AGORA É DISPUTA!", 300, back(lt * 3), bg=PINK, fg=WHITE, size=120, rot=-4)
-    def c8(im, d, t, lt):
-        fl = int(lt / 0.25) % 2
-        rays(d, W / 2, H / 2, t * 2, ORANGE if fl else GOLD, GOLD if fl else ORANGE); confetti(d, lt)
-        stamp(im, "CORRE!", 260, back(lt * 3), bg=RED, fg=WHITE, size=200, rot=-6)
-        F.card(im, W / 2, 820, int(520 * (1 + .06 * math.sin(lt * 10))), rot=4, t=t, maxh=560)
-        if CHAMADA == "eu_quero":
-            stamp(im, "COMENTA \"EU QUERO\"", 1260, back((lt - .4) * 3) * (1 + .05 * math.sin(lt * 10)), bg=NAVY, fg=GOLD, size=110, rot=0)
-            stamp(im, "que eu te mando o link!", 1420, back((lt - .8) * 3), bg=WHITE, fg=DK, size=70, rot=0)
-            return
-        stamp(im, f"LINK NA BIO · Nº {X['n']}", 1300, back((lt - .4) * 3) * (1 + .05 * math.sin(lt * 10)), bg=NAVY, fg=GOLD, size=110, rot=0)
-        a = int(40 * math.sin(lt * 10)); ImageDraw.Draw(im).polygon([(W / 2 - 80, 1440 + a), (W / 2 + 80, 1440 + a), (W / 2, 1560 + a)], fill=WHITE, outline=DK, width=8)
-    FNS = [c1, c2, c3, c4, c5, c6, c7, c8]
+                x = x0 + 50 * math.sin(lt * 4 + r); a = lt * 6 + r
+                d.polygon([(x + 18 * math.cos(a), y + 10 * math.sin(a)), (x - 18 * math.cos(a), y - 10 * math.sin(a)),
+                           (x - 18 * math.cos(a) + 8, y - 10 * math.sin(a) + 22), (x + 18 * math.cos(a) + 8, y + 10 * math.sin(a) + 22)], fill=c)
+    def fundo(im, d, t, cx, cy, vel, c1, c2):
+        rays(d, cx, cy, t * vel, c1, c2); im.paste(PRETO, (0, 0), VIG)
+    def produto(im, t, lt, cy, w, maxh, rot=0, entra=0.0):
+        sc = (pop((lt - entra) * 2.6) if entra is not None else 1) * (1 + .05 * batida(t))
+        if sc > 0.02:
+            F.card(im, W / 2, cy, int(w * sc), rot=rot, t=t, maxh=maxh * sc)
+    def ator(im, k, lt, e, x, y, size, desde=0.0):
+        """Emoji grande que 'fala': cresce e pula com a voz."""
+        a = 1 if desde <= 0 else pop((lt - desde) * 3)
+        vz = voz(k, lt)
+        emoji(im, e, x + 10 * math.sin(lt * 9), y - 40 * vz, size * a * (1 + .12 * vz), rot=8 * math.sin(lt * 5))
+    def emo(c, i, padrao):
+        return c["emojis"][i] if len(c["emojis"]) > i else padrao
 
-    def cap(im, word, sc):
-        f = A(118 * sc); d = ImageDraw.Draw(im); wd = word.upper(); w = d.textlength(wd, font=f)
-        hot = any(ch.isdigit() for ch in word) or wd.strip("!.,") in ("CORRE", "BIO", "R$", "EU", "QUERO")
-        if hot: d.rounded_rectangle(((W - w) / 2 - 24, 1748, (W + w) / 2 + 24, 1748 + 150 * sc), 30, fill=GOLD)
-        d.text(((W - w) / 2, 1745), wd, font=f, fill=DK if hot else WHITE, stroke_width=0 if hot else 12, stroke_fill=DK)
+    def gancho(im, d, t, lt, k, c):  # o problema, já na tela desde o 1º quadro
+        fundo(im, d, t, W / 2, 1000, .5, (90, 40, 60), (40, 18, 40))
+        pal = c["texto"].split(); meio = (len(pal) + 1) // 2
+        linhas = [" ".join(pal[:meio]), " ".join(pal[meio:])] if len(pal) > 2 else [c["texto"]]
+        for i, lin in enumerate(l for l in linhas if l):
+            stamp(im, lin, 280 + i * 270, 1 + .05 * batida(t + i * .1), bg=RED if i == 0 else WHITE, fg=WHITE if i == 0 else RED, size=190, rot=(-4, 3)[i])
+        ator(im, k, lt, emo(c, 0, "😩"), W / 2, 1060, 500)
+        emoji(im, emo(c, 1, "😤"), 840, 1290 - 30 * abs(math.sin(lt * 7)), 260, rot=-12 + 6 * math.sin(lt * 6))
+        if len(c["emojis"]) > 2: emoji(im, c["emojis"][2], 230, 700 + 20 * math.sin(lt * 5), 220, rot=10)
+    def problema(im, d, t, lt, k, c):
+        fundo(im, d, t, W / 2, 1000, -.5, (70, 70, 110), (30, 30, 60))
+        stamp(im, c["texto"], 330, pop(lt * 3), bg=WHITE, fg=DK, size=120, rot=3)
+        ator(im, k, lt, emo(c, 0, "😤"), 330, 1000, 380)
+        emoji(im, emo(c, 1, "💸"), 760, 960 + 40 * math.sin(lt * 4), 330 * pop((lt - .25) * 3), rot=10 * math.sin(lt * 3))
+        if len(c["emojis"]) > 2: emoji(im, c["emojis"][2], 560, 1300, 220 * pop((lt - .45) * 3))
+    def virada(im, d, t, lt, k, c):  # "até que eu achei isso..."
+        fundo(im, d, t, W / 2, 1300, 1.4, (255, 235, 140), GOLD)
+        stamp(im, c["texto"], 300, pop(lt * 3), bg=DK, fg=GOLD, size=115, rot=-3)
+        ator(im, k, lt, emo(c, 0, "👀"), 230, 650, 300)
+        emoji(im, emo(c, 1, "✨"), 860, 620, 220 * pop((lt - .2) * 3), rot=lt * 50)
+        sobe = ease(lt / max(.4, DURS[k] - .2))  # o produto vai surgindo de baixo
+        F.card(im, W / 2, 1900 - 820 * sobe, 600, rot=-4 + 3 * math.sin(lt * 3), t=t, maxh=620)
+    def mostra(im, d, t, lt, k, c):  # o produto, grande
+        fundo(im, d, t, W / 2, 860, -1.2, (110, 235, 255), (20, 150, 230))
+        produto(im, t, lt, 880, 960 * (1 + .05 * lt), 1040, rot=math.sin(lt * 4) * 3, entra=None)
+        sparkles(ImageDraw.Draw(im), t, W / 2, 880, 520, 16)
+        stamp(im, c["texto"], 250, pop(lt * 3), bg=WHITE, fg=(20, 120, 200), size=110, rot=-3)
+        emoji(im, emo(c, 0, "😍"), 880, 1320 - 25 * abs(math.sin(lt * 5)), 230 * pop((lt - .3) * 3))
+    def vantagens(im, d, t, lt, k, c):
+        sp = SPK[k]; cols = [((110, 235, 255), CYAN), ((255, 120, 190), PINK), ((255, 225, 90), GOLD)]
+        j = min(2, int(lt / (sp / 3)))
+        fundo(im, d, t, W / 2, 620, 1.2, *cols[j])
+        produto(im, t, lt, 600, 640, 640, rot=(-4, 4, -2)[j], entra=None)
+        for i in range(j + 1):
+            a = ease((lt - i * sp / 3) * 4); y = 1010 + i * 135
+            if a <= 0: continue
+            txt = X["vant"][i].upper(); f = A(78); tw = ImageDraw.Draw(im).textlength(txt, font=f)
+            bw = tw + 190; x0 = (W - bw) / 2 + (1 - a) * (-W if i % 2 == 0 else W)
+            dd = ImageDraw.Draw(im)
+            dd.rounded_rectangle((x0, y, x0 + bw, y + 115), 30, fill=WHITE, outline=DK, width=8)
+            dd.text((x0 + 140, y + 8), txt, font=f, fill=DK)
+            emoji(im, "✅", x0 + 75, y + 57, 86)
+    def preco(im, d, t, lt, k, c):
+        fundo(im, d, t, W / 2, 620, 2.2, (255, 90, 90), RED); confetti(ImageDraw.Draw(im), lt)
+        stamp(im, f"R$ {int(X['antigo'])}", 250, 1, bg=WHITE, fg=(120, 120, 120), size=110, rot=4)
+        q = ease(lt * 3); ImageDraw.Draw(im).line((330, 280, 330 + 420 * q, 280 - 60 * q), fill=RED, width=20)
+        tre = int(18 * math.sin(lt * 50) * math.exp(-lt * 3))
+        stamp(im, f"R$ {int(X['preco'])}!", 560 + tre, pop((lt - .35) * 3.2) * (1 + .07 * batida(t)), bg=GOLD, fg=DK, size=300, rot=-6)
+        if X["off"]: stamp(im, f"{X['off']}% OFF", 820, pop((lt - .7) * 3), bg=(47, 191, 113), fg=WHITE, size=110, rot=8)
+        produto(im, t, lt, 1160, 520, 400, rot=-4 + 4 * math.sin(lt * 5), entra=.3)
+        emoji(im, "🤑", 170, 1340 - 40 * abs(math.sin(lt * 8)), 260 * pop((lt - .5) * 3))
+        emoji(im, "🔥", 910, 1330 - 40 * abs(math.sin(lt * 8 + 1)), 250 * pop((lt - .6) * 3))
+    def cta(im, d, t, lt, k, c):
+        fl = int(lt / 0.25) % 2
+        fundo(im, d, t, W / 2, 700, 2, ORANGE if fl else GOLD, GOLD if fl else ORANGE); confetti(ImageDraw.Draw(im), lt)
+        stamp(im, "CORRE!", 250, pop(lt * 3) * (1 + .06 * batida(t)), bg=RED, fg=WHITE, size=200, rot=-6)
+        produto(im, t, lt, 700, 560, 560, rot=4, entra=None)
+        if CHAMADA == "eu_quero":
+            stamp(im, "COMENTA \"EU QUERO\"", 1110, pop((lt - .4) * 3) * (1 + .06 * batida(t)), bg=NAVY, fg=GOLD, size=115, rot=0)
+            stamp(im, "que eu te mando o link!", 1260, pop((lt - .8) * 3), bg=WHITE, fg=DK, size=70, rot=0)
+        else:
+            stamp(im, f"LINK NA BIO · Nº {X['n']}", 1110, pop((lt - .4) * 3) * (1 + .06 * batida(t)), bg=NAVY, fg=GOLD, size=110, rot=0)
+        emoji(im, "💬", 905, 960 - 30 * abs(math.sin(lt * 6)), 170 * pop((lt - .6) * 3), rot=-10)
+        emoji(im, "👇", 175, 960 + 30 * abs(math.sin(lt * 6)), 170 * pop((lt - .6) * 3))
+    DESENHO = dict(gancho=gancho, problema=problema, virada=virada, produto=mostra, vantagens=vantagens, preco=preco, cta=cta)
+
+    def cap(im, word, sc):  # legenda palavra por palavra, acima da área que o app cobre
+        if sc <= 0.02: return
+        f = A(135 * sc); d = ImageDraw.Draw(im); wd = word.upper(); w = d.textlength(wd, font=f); y = 1445
+        while w > W - 80:
+            sc *= .9; f = A(135 * sc); w = d.textlength(wd, font=f)
+        hot = any(ch.isdigit() for ch in word) or wd.strip("!.,?") in ("CORRE", "BIO", "R$", "EU", "QUERO", "LINK", "SÓ")
+        if hot: d.rounded_rectangle(((W - w) / 2 - 26, y + 6, (W + w) / 2 + 26, y + 6 + 165 * sc), 30, fill=GOLD, outline=DK, width=8)
+        d.text(((W - w) / 2, y), wd, font=f, fill=DK if hot else WHITE, stroke_width=0 if hot else 13, stroke_fill=DK)
 
     def render(k, t, lt):
-        BL[0] = (t % 2.6) < 0.12
-        im = Image.new("RGB", (W, H)); FNS[k](im, ImageDraw.Draw(im), t, lt); return im
+        im = Image.new("RGB", (W, H)); c = CENAS[k]; DESENHO[c["tipo"]](im, ImageDraw.Draw(im), t, lt, k, c); return im
 
     def frame(n):
-        t = n / FPS; k = max(i for i in range(8) if starts[i] <= t); lt = t - starts[k]
+        t = n / FPS; k = max(i for i in range(NC) if starts[i] <= t); lt = t - starts[k]
         im = render(k, t, lt)
-        if k > 0 and lt < 0.3:
-            prev = render(k - 1, t, t - starts[k - 1]); off = int(W * ease(lt / 0.3))
-            c = Image.new("RGB", (W, H)); c.paste(prev, (-off, 0)); c.paste(im, (W - off, 0)); im = c
-        z = 1 + 0.12 * math.exp(-lt * 6) + 0.03 * lt / DURS[k]
-        cw, ch = int(W / z), int(H / z); sx = int(math.sin(t * 50) * 14 * math.exp(-lt * 4))
+        soco = math.exp(-lt * 7) if k > 0 else 0  # o 1º quadro já entra pronto, sem efeito escondendo o gancho
+        z = 1 + 0.16 * soco + 0.03 * lt / DURS[k] + 0.012 * batida(t)
+        cw, ch = int(W / z), int(H / z); sx = int(math.sin(t * 55) * 16 * soco)
         im = im.crop(((W - cw) // 2 + sx, (H - ch) // 2, (W - cw) // 2 + cw + sx, (H - ch) // 2 + ch)).resize((W, H))
-        words = CAPS[k].split(); sp = SPK[k]; wi = max(0, min(len(words) - 1, int((lt - 0.15) / sp * len(words))))
-        cap(im, words[wi], back((lt - 0.15 - wi * sp / len(words)) * 8))
-        ImageDraw.Draw(im).rectangle((0, H - 16, W * t / DUR, H), fill=WHITE)
+        if k > 0 and lt < 0.12:
+            im = Image.blend(im, BRANCO, 0.55 * (1 - lt / 0.12))
+        words = CENAS[k]["legenda"].split(); sp = SPK[k]; wi = max(0, min(len(words) - 1, int((lt - 0.15) / sp * len(words))))
+        cap(im, words[wi], 1 if (k == 0 and wi == 0) else pop((lt - 0.15 - wi * sp / len(words)) * 8))
+        d = ImageDraw.Draw(im); d.rectangle((0, H - 18, W, H), fill=(0, 0, 0)); d.rectangle((0, H - 18, W * t / DUR, H), fill=GOLD)
         return im
 
     # música + efeitos + voz
@@ -303,8 +411,10 @@ def fazer(p, foto_img, saida):
             x = np.arange(int(SR * .15)) / SR; add(i, rng.uniform(-1, 1, len(x)) * np.exp(-x * 25) * .35)
         f = [55, 55, 65.4, 49][(k // 4) % 4]; x = np.arange(int(B * SR * .45)) / SR
         add(int((k + .5) * B * SR), (np.sign(np.sin(2 * np.pi * f * x)) * .15 + np.sin(4 * np.pi * f * x) * .1) * np.exp(-x * 6))
-    aud[int(starts[3] * SR):int(starts[4] * SR)] *= 0.15
-    x = np.arange(int(SR * 1.2)) / SR; add(int(starts[4] * SR), np.sin(2 * np.pi * (40 + 80 * np.exp(-x * 8)) * x) * np.exp(-x * 3) * .9)
+    aud[:int(starts[2] * SR)] *= 0.55  # problema: música mais baixa (tensão)
+    aud[int((starts[5] + .0) * SR):int((starts[5] + .35) * SR)] *= 0.15  # respiro antes do preço
+    for st in (starts[2], starts[5] + .35):  # "boom" na virada e no preço
+        x = np.arange(int(SR * 1.2)) / SR; add(int(st * SR), np.sin(2 * np.pi * (40 + 80 * np.exp(-x * 8)) * x) * np.exp(-x * 3) * .9)
     for st in starts:
         x = np.arange(int(SR * .25)) / SR; add(int(st * SR) - int(SR * .2), rng.uniform(-1, 1, len(x)) * (x / .25) ** 2 * .25)
     aud *= 0.5
@@ -324,12 +434,12 @@ def fazer(p, foto_img, saida):
 SITE = "https://achadinhosdomercado01.github.io/"
 
 def legenda_post(p):
-    _, _, X = roteiro(p)
+    _, X = roteiro(p)
     curto = p.get("nome_curto") or "achado"
     tag = "".join(ch for ch in curto.lower() if ch.isalnum())
     cta = (f"👉 Comenta EU QUERO que eu te mando o link! (nº {X['n']})" if CHAMADA == "eu_quero"
            else f"👉 Link na bio, procure o nº {X['n']}!")
-    gancho = f"Acharam que custou R$ {X['falso']}… 😱 Foi R$ {int(X['preco'])}!"
+    gancho = X["titulo_yt"] or f"{X['gancho'].capitalize()} 😱 Resolvi com R$ {int(X['preco'])}!"
     return (f"===== INSTAGRAM (Reels) =====\n"
             f"{gancho} {p['titulo']}\n{cta}\n"
             f"#achadinhos #achadinhosdomercadolivre #mercadolivre #promoção #ofertas #{tag}\n\n"

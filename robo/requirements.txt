@@ -3,3 +3,4 @@ soundfile
 numpy
 pillow
 num2words
+edge-tts
