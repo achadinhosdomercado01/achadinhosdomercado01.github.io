@@ -98,24 +98,30 @@ def hoje():
     return datetime.datetime.now(BRASILIA).strftime("%Y-%m-%d")
 
 
-def horario_youtube():
-    """Se YT_HORA (ex.: "16:00", horário de Brasília) ainda não passou hoje, devolve esse horário
-    em UTC no formato do YouTube; senão None (publica na hora)."""
-    hora = (os.environ.get("YT_HORA") or "").strip()
+def horario(hora, folga_min=10):
+    """"16:00" (Brasília) de hoje -> datetime; None se vazio."""
     if not hora:
         return None
-    agora = datetime.datetime.now(BRASILIA)
     h, m = (int(x) for x in hora.split(":"))
-    alvo = agora.replace(hour=h, minute=m, second=0, microsecond=0)
-    if alvo - agora < datetime.timedelta(minutes=10):
+    return datetime.datetime.now(BRASILIA).replace(hour=h, minute=m, second=0, microsecond=0)
+
+
+def horario_youtube(hora):
+    """Se a hora (Brasília) ainda está a mais de 10 min, devolve em UTC no formato do YouTube; senão None (publica já)."""
+    alvo = horario(hora)
+    if not alvo or alvo - datetime.datetime.now(BRASILIA) < datetime.timedelta(minutes=10):
         return None
     return alvo.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def postar_youtube(n, leg, token):
+def horas(var):
+    return [h.strip() for h in (os.environ.get(var) or "").split(",") if h.strip()]
+
+
+def postar_youtube(n, leg, token, hora=None):
     caminho = os.path.join(VIDEOS, f"{n}.mp4")
     tamanho = os.path.getsize(caminho)
-    quando = horario_youtube()
+    quando = horario_youtube(hora)
     status = {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
     if quando:  # sobe agora como privado e o próprio YouTube deixa público no horário
         status.update(privacyStatus="private", publishAt=quando)
@@ -289,12 +295,19 @@ def main():
     if redes:
         tem_yt, tem_ig, tem_tt = tem_yt and "youtube" in redes, tem_ig and "instagram" in redes, tem_tt and "tiktok" in redes
         print(f"Nesta rodada: só {redes}")
-    if os.environ.get("UM_POR_DIA") == "1":  # evita postar 2 vídeos no mesmo dia na mesma rede
-        ja = {rede for reg in carregar_postados().values() for rede in ("youtube", "instagram", "tiktok")
-              if reg.get(f"{rede}_em") == hoje()}
-        for rede in sorted(ja):
-            print(f"{rede}: já saiu o vídeo de hoje ({hoje()}), pulando.")
-        tem_yt, tem_ig, tem_tt = tem_yt and "youtube" not in ja, tem_ig and "instagram" not in ja, tem_tt and "tiktok" not in ja
+    # Nos horários agendados: até N vídeos por dia em cada rede (N = horários em YT_HORAS / IG_HORAS).
+    #   YouTube: sobe de manhã já agendado, cada vídeo num horário livre de hoje.
+    #   Instagram: só posta quando já chegou um horário que ainda não teve vídeo (evita adiantar o 2º).
+    cotas = None
+    if os.environ.get("POR_DIA") == "1":
+        regs = carregar_postados().values()
+        de_hoje = lambda rede: [r for r in regs if r.get(f"{rede}_em") == hoje()]
+        agora = datetime.datetime.now(BRASILIA) + datetime.timedelta(minutes=10)
+        yt_livres = [h for h in horas("YT_HORAS") if h not in {r.get("youtube_hora") for r in de_hoje("youtube")}]
+        ig_cota = sum(1 for h in horas("IG_HORAS") if horario(h) <= agora) - len(de_hoje("instagram"))
+        cotas = {"youtube": len(yt_livres), "instagram": max(ig_cota, 0), "tiktok": 0}
+        print(f"Cota de hoje ({hoje()}): {cotas}; horários livres no YouTube: {yt_livres}")
+        tem_yt, tem_ig, tem_tt = tem_yt and cotas["youtube"] > 0, tem_ig and cotas["instagram"] > 0, False
     if not tem_yt: print("YouTube: segredos não configurados, pulando.")
     if not tem_ig: print("Instagram: segredos não configurados, pulando.")
     if not tem_tt: print("TikTok: segredos não configurados, pulando.")
@@ -322,6 +335,11 @@ def main():
             print(f"nº {n}: produto pausado (preço mudou ou acabou), pulando.")
             continue
         reg = postados.setdefault(str(n), {})
+        if cotas is not None:
+            tem_yt, tem_ig = tem_yt and cotas["youtube"] > 0, tem_ig and cotas["instagram"] > 0
+            if not (tem_yt or tem_ig):
+                if not reg: del postados[str(n)]
+                print("Cota de hoje cumprida."); break
         falta = ((tem_yt and "youtube" not in reg) or (tem_ig and "instagram" not in reg)
                  or (tem_tt and "tiktok" not in reg))
         if not falta:
@@ -333,8 +351,12 @@ def main():
         if tem_yt and "youtube" not in reg:
             try:
                 token = token or youtube_token()
-                reg["youtube"] = postar_youtube(n, leg, token)
+                hora = yt_livres.pop(0) if cotas is not None else None
+                reg["youtube"] = postar_youtube(n, leg, token, hora)
                 reg["youtube_em"] = hoje()
+                if hora:
+                    reg["youtube_hora"] = hora
+                if cotas is not None: cotas["youtube"] -= 1
                 print(f"nº {n}: YouTube ok -> https://youtube.com/shorts/{reg['youtube']}")
                 salvar_postados(postados)
             except Exception as e:
@@ -343,6 +365,7 @@ def main():
             try:
                 reg["instagram"] = postar_instagram(n, leg)
                 reg["instagram_em"] = hoje()
+                if cotas is not None: cotas["instagram"] -= 1
                 print(f"nº {n}: Instagram ok -> id {reg['instagram']}")
                 salvar_postados(postados)
                 try:

@@ -1,12 +1,13 @@
 name: Publicar vídeos no YouTube, Instagram e TikTok
 
 on:
-  # publica 1 vídeo por dia (horário de Brasília = UTC-3). O GitHub costuma atrasar estes horários, então:
-  #   YouTube: sobe às 7h já AGENDADO no próprio YouTube para as 16:00 (sai em ponto)
-  #   Instagram: o PC do dono dispara às 19:00 em ponto (Agendador de Tarefas do Windows);
-  #              o horário abaixo é só a reserva, caso o PC esteja desligado
+  # publica 2 vídeos por dia (horário de Brasília = UTC-3). O GitHub costuma atrasar estes horários, então:
+  #   YouTube: sobe os 2 às 7h já AGENDADOS no próprio YouTube para 12:00 e 16:00 (saem em ponto)
+  #   Instagram: o PC do dono dispara às 12:00 e às 19:00 em ponto (Agendador de Tarefas do Windows);
+  #              os horários abaixo são só a reserva, caso o PC esteja desligado
   schedule:
-    - cron: "0 10 * * *"   # 07:00 em Brasília -> YouTube (agendado para 16:00)
+    - cron: "0 10 * * *"   # 07:00 em Brasília -> YouTube (2 vídeos, agendados para 12:00 e 16:00)
+    - cron: "0 15 * * *"   # 12:00 em Brasília -> Instagram (reserva)
     - cron: "0 22 * * *"   # 19:00 em Brasília -> Instagram (reserva)
   # ou à mão: Actions -> "Publicar vídeos..." -> Run workflow
   workflow_dispatch:
@@ -18,7 +19,7 @@ on:
         description: "Só estas redes (youtube, instagram); vazio = todas"
         required: false
       limite:
-        description: "1 = só o vídeo do dia (não posta 2 no mesmo dia); vazio = todos os pendentes"
+        description: "Quantos vídeos nesta rodada, respeitando a cota do dia (2 por rede); vazio = todos os pendentes, sem cota"
         required: false
 
 permissions:
@@ -53,12 +54,14 @@ jobs:
           # TT_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
           # TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
           # nos horários agendados publica 1 vídeo; à mão (Run workflow) publica todos os pendentes
-          LIMITE: ${{ github.event_name == 'schedule' && '1' || github.event.inputs.limite || '0' }}
-          UM_POR_DIA: ${{ (github.event_name == 'schedule' || github.event.inputs.limite == '1') && '1' || '0' }}
+          # nos horários agendados: YouTube sobe 2, Instagram 1 por horário; à mão (Run workflow) publica todos os pendentes
+          LIMITE: ${{ github.event.schedule == '0 10 * * *' && '2' || github.event_name == 'schedule' && '1' || github.event.inputs.limite || '0' }}
+          # cota do dia: no máximo 2 por rede, cada um no seu horário
+          POR_DIA: ${{ (github.event_name == 'schedule' || github.event.inputs.limite != '') && '1' || '0' }}
+          YT_HORAS: "12:00,16:00"
+          IG_HORAS: "12:00,19:00"
           # no agendado, cada horário publica numa rede; à mão, nas escolhidas (ou em todas)
-          REDES: ${{ github.event.schedule == '0 10 * * *' && 'youtube' || github.event.schedule == '0 22 * * *' && 'instagram' || github.event.inputs.redes || '' }}
-          # YouTube: se ainda não passou das 16:00, sobe agendado para as 16:00
-          YT_HORA: "16:00"
+          REDES: ${{ github.event.schedule == '0 10 * * *' && 'youtube' || github.event_name == 'schedule' && 'instagram' || github.event.inputs.redes || '' }}
         run: python robo/postar.py ${{ github.event.inputs.numero }}
       - name: Anotar o que foi publicado
         if: always()
