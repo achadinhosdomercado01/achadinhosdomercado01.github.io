@@ -1,0 +1,39 @@
+name: Prévia de vídeo (não publica)
+
+on:
+  workflow_dispatch:
+    inputs:
+      numero:
+        description: "Número do produto para a prévia"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Guardar modelos de voz e fontes
+        uses: actions/cache@v4
+        with:
+          path: |
+            robo/modelos
+            robo/fontes
+          key: robo-recursos-v2
+      - name: Instalar bibliotecas
+        run: pip install -q -r robo/requirements.txt
+      - name: Fazer a prévia
+        run: python robo/fazer_video.py ${{ github.event.inputs.numero }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previa-${{ github.event.inputs.numero }}
+          path: videos/${{ github.event.inputs.numero }}.mp4
+          retention-days: 14
