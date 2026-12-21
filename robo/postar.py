@@ -285,6 +285,41 @@ def postar_tiktok(n, leg, token):
     raise RuntimeError("TikTok demorou demais para processar o vídeo")
 
 
+# ---------- Story dos Reels agendados no Meta Business Suite ----------
+def stories_dos_agendados(postados):
+    """Reels agendados à mão (instagram = "agendado") não ganham Story sozinhos.
+    Quando o Reel aparece publicado no perfil, posta o mesmo vídeo no Story."""
+    uid, tok = os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"]
+    faltam = [n for n, r in postados.items() if r.get("instagram") == "agendado" and "instagram_story" not in r]
+    if not faltam:
+        return
+    agora = datetime.datetime.now(BRASILIA) + datetime.timedelta(minutes=10)
+    hoje_ag = [n for n, r in postados.items() if r.get("instagram_em") == hoje() and str(r.get("instagram", "")).startswith(("agendado", "1"))]
+    esperado = min(len(hoje_ag), sum(1 for h in horas("IG_HORAS") if horario(h) <= agora)) if horas("IG_HORAS") else 0
+    for volta in range(9):  # o Reel agendado pode levar alguns minutos para aparecer
+        _, _, r = http("GET", f"{GRAPH}/{uid}/media?" + urllib.parse.urlencode(
+            {"fields": "id,caption,media_product_type,timestamp", "limit": 25, "access_token": tok}))
+        publicados = json.loads(r).get("data", [])
+        achados = 0
+        for n in list(faltam):
+            m = next((x for x in publicados if f"(nº {n})" in (x.get("caption") or "")), None)
+            if not m:
+                continue
+            reg = postados[n]; reg["instagram"] = m["id"]; achados += 1
+            print(f"nº {n}: Reel agendado já saiu (id {m['id']}); postando o Story...")
+            try:
+                reg["instagram_story"] = postar_instagram(int(n), ler_legenda(int(n)), "STORIES")
+                print(f"nº {n}: Story do Instagram ok -> id {reg['instagram_story']}")
+            except Exception as e:
+                print(f"nº {n}: Story do Instagram não saiu: {e}")
+            salvar_postados(postados); faltam.remove(n)
+        ja = sum(1 for n in hoje_ag if "instagram_story" in postados[n] or not str(postados[n].get("instagram")).startswith("agendado"))
+        if not faltam or ja >= esperado:
+            break
+        print("  esperando o Reel agendado aparecer no perfil...")
+        time.sleep(60)
+
+
 # ---------- principal ----------
 def main():
     so = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else None
@@ -295,6 +330,11 @@ def main():
     if redes:
         tem_yt, tem_ig, tem_tt = tem_yt and "youtube" in redes, tem_ig and "instagram" in redes, tem_tt and "tiktok" in redes
         print(f"Nesta rodada: só {redes}")
+    if tem_ig:
+        try:
+            stories_dos_agendados(carregar_postados())
+        except Exception as e:
+            print(f"Story dos agendados: erro {e}")
     # Nos horários agendados: até N vídeos por dia em cada rede (N = horários em YT_HORAS / IG_HORAS).
     #   YouTube: sobe de manhã já agendado, cada vídeo num horário livre de hoje.
     #   Instagram: só posta quando já chegou um horário que ainda não teve vídeo (evita adiantar o 2º).
