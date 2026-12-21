@@ -12,7 +12,7 @@ Opcional:    VIDEO_BASE_URL  (padrão: o site do GitHub Pages)
 
 O que já foi publicado fica anotado em videos/postados.json, para nunca postar duas vezes.
 """
-import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIDEOS = os.path.join(RAIZ, "videos")
@@ -91,13 +91,39 @@ def youtube_token():
     return json.loads(r)["access_token"]
 
 
+BRASILIA = datetime.timezone(datetime.timedelta(hours=-3))
+
+
+def hoje():
+    return datetime.datetime.now(BRASILIA).strftime("%Y-%m-%d")
+
+
+def horario_youtube():
+    """Se YT_HORA (ex.: "16:00", horário de Brasília) ainda não passou hoje, devolve esse horário
+    em UTC no formato do YouTube; senão None (publica na hora)."""
+    hora = (os.environ.get("YT_HORA") or "").strip()
+    if not hora:
+        return None
+    agora = datetime.datetime.now(BRASILIA)
+    h, m = (int(x) for x in hora.split(":"))
+    alvo = agora.replace(hour=h, minute=m, second=0, microsecond=0)
+    if alvo - agora < datetime.timedelta(minutes=10):
+        return None
+    return alvo.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def postar_youtube(n, leg, token):
     caminho = os.path.join(VIDEOS, f"{n}.mp4")
     tamanho = os.path.getsize(caminho)
+    quando = horario_youtube()
+    status = {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
+    if quando:  # sobe agora como privado e o próprio YouTube deixa público no horário
+        status.update(privacyStatus="private", publishAt=quando)
+        print(f"  YouTube: agendado para {quando} (UTC)")
     meta = {
         "snippet": {"title": leg["yt_titulo"], "description": leg["yt_descricao"],
                     "categoryId": "26", "defaultLanguage": "pt-BR"},
-        "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
+        "status": status,
     }
     _, h, _ = http("POST",
                    "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
@@ -110,7 +136,9 @@ def postar_youtube(n, leg, token):
                        {"Authorization": f"Bearer {token}", "Content-Type": "video/mp4"}, timeout=900)
     vid = json.loads(r)
     status = vid.get("status", {}).get("privacyStatus")
-    if status != "public":
+    if quando and not vid.get("status", {}).get("publishAt"):
+        print("  AVISO: o YouTube não guardou o agendamento; o vídeo ficou privado.")
+    elif not quando and status != "public":
         print(f"  AVISO: o YouTube deixou o vídeo como '{status}'. Projetos da API não verificados só podem "
               "enviar vídeos privados; veja o README.")
     return vid["id"]
@@ -261,6 +289,12 @@ def main():
     if redes:
         tem_yt, tem_ig, tem_tt = tem_yt and "youtube" in redes, tem_ig and "instagram" in redes, tem_tt and "tiktok" in redes
         print(f"Nesta rodada: só {redes}")
+    if os.environ.get("UM_POR_DIA") == "1":  # evita postar 2 vídeos no mesmo dia na mesma rede
+        ja = {rede for reg in carregar_postados().values() for rede in ("youtube", "instagram", "tiktok")
+              if reg.get(f"{rede}_em") == hoje()}
+        for rede in sorted(ja):
+            print(f"{rede}: já saiu o vídeo de hoje ({hoje()}), pulando.")
+        tem_yt, tem_ig, tem_tt = tem_yt and "youtube" not in ja, tem_ig and "instagram" not in ja, tem_tt and "tiktok" not in ja
     if not tem_yt: print("YouTube: segredos não configurados, pulando.")
     if not tem_ig: print("Instagram: segredos não configurados, pulando.")
     if not tem_tt: print("TikTok: segredos não configurados, pulando.")
@@ -300,6 +334,7 @@ def main():
             try:
                 token = token or youtube_token()
                 reg["youtube"] = postar_youtube(n, leg, token)
+                reg["youtube_em"] = hoje()
                 print(f"nº {n}: YouTube ok -> https://youtube.com/shorts/{reg['youtube']}")
                 salvar_postados(postados)
             except Exception as e:
@@ -307,6 +342,7 @@ def main():
         if tem_ig and "instagram" not in reg:
             try:
                 reg["instagram"] = postar_instagram(n, leg)
+                reg["instagram_em"] = hoje()
                 print(f"nº {n}: Instagram ok -> id {reg['instagram']}")
                 salvar_postados(postados)
                 try:
@@ -321,6 +357,7 @@ def main():
             try:
                 tt_tok = tt_tok or tiktok_token()
                 reg["tiktok"] = postar_tiktok(n, leg, tt_tok)
+                reg["tiktok_em"] = hoje()
                 print(f"nº {n}: TikTok ok -> publish_id {reg['tiktok']}")
                 salvar_postados(postados)
             except Exception as e:
