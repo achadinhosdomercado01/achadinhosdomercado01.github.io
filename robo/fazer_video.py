@@ -13,7 +13,9 @@ AQUI = os.path.join(RAIZ, "robo")
 FONTES = os.path.join(AQUI, "fontes")
 MODELOS = os.path.join(AQUI, "modelos")
 W, H, FPS = 1080, 1920, 30
-VOZ = os.environ.get("VOZ", "pf_dora")
+# Voz: Microsoft (edge-tts), homem animado. Se falhar, usa a voz antiga (Kokoro, "pf_dora").
+VOZ = os.environ.get("VOZ", "pt-BR-AntonioNeural")
+VOZ_RITMO, VOZ_TOM = os.environ.get("VOZ_RITMO", "+20%"), os.environ.get("VOZ_TOM", "+4Hz")
 # Final do vídeo: "eu_quero" (comenta EU QUERO) ou "bio" (link na bio, quando o TikTok liberar o link)
 CHAMADA = os.environ.get("CHAMADA", "eu_quero")
 
@@ -197,13 +199,35 @@ def roteiro(p):
 def narrar(frases, pasta):
     if os.environ.get("PREVIA") == "1":  # sem voz: só para ver o visual
         return [(24000, np.zeros(int(24000 * (0.45 + 0.3 * len(f.split()))))) for f in frases]
-    import soundfile as sf
+    try:
+        return narrar_edge(frases)
+    except Exception as e:
+        print("voz da Microsoft falhou, usando a voz antiga:", e)
     from kokoro_onnx import Kokoro
     k = Kokoro(f"{MODELOS}/kokoro.onnx", f"{MODELOS}/voices.bin")
     out = []
     for i, f in enumerate(frases):
-        a, sr = k.create(f, voice=VOZ, speed=1.15, lang="pt-br")
+        a, sr = k.create(f, voice="pf_dora", speed=1.15, lang="pt-br")
         out.append((sr, np.asarray(a, dtype=float)))
+    return out
+
+def narrar_edge(frases):
+    import asyncio, tempfile, edge_tts
+    sr = 24000; out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, f in enumerate(frases):
+            mp3 = os.path.join(tmp, f"{i}.mp3")
+            for tentativa in range(3):
+                try:
+                    asyncio.run(edge_tts.Communicate(f, VOZ, rate=VOZ_RITMO, pitch=VOZ_TOM).save(mp3)); break
+                except Exception:
+                    if tentativa == 2: raise
+            pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", mp3, "-f", "s16le", "-ac", "1", "-ar", str(sr), "-"],
+                                 capture_output=True, check=True).stdout
+            a = np.frombuffer(pcm, dtype=np.int16).astype(float) / 32768
+            nz = np.nonzero(np.abs(a) > 0.01)[0]  # corta o silêncio do começo e do fim
+            if len(nz): a = a[max(0, nz[0] - 600):nz[-1] + 1200]
+            out.append((sr, a / (np.abs(a).max() or 1) * .9))
     return out
 
 # ---------- vídeo ----------
