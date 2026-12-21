@@ -5,79 +5,117 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Achadinhos do Mercado_01</title>
 <meta name="description" content="Achadinhos do dia com link direto pra comprar. Procure o número do vídeo e toque em Comprar.">
+<meta name="theme-color" content="#ffd84d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f3d3a;--bg2:#0a2c2a;--card:#14504b;--ink:#f6efe4;--mute:#b9d3cf;--acc:#ff6b4a;--sun:#ffd35c}
+:root{--bg:#fff8e6;--paper:#ffffff;--ink:#17130b;--mute:#6f6556;--line:#efe3c4;--sun:#ffd84d;--hot:#ff3d5a;--go:#12a150;--blue:#2b5cff;--r:22px;--sh:0 1px 0 rgba(23,19,11,.06),0 10px 24px -12px rgba(23,19,11,.25)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-main{max-width:560px;margin:0 auto;padding:0 16px 48px}
-header{text-align:center;padding:32px 0 18px}
-.av{width:120px;height:120px;border-radius:50%;margin:0 auto 12px;display:block;border:4px solid var(--sun);object-fit:cover}
-.handle{display:inline-block;margin:0 0 6px;color:var(--sun);font-weight:600;text-decoration:none}
-h1{font:800 34px/1.05 Outfit,sans-serif;margin:0 0 6px}
-header p{margin:0;color:var(--mute)}
-.day{background:var(--card);border-radius:24px;padding:16px;position:relative}
-.day img{width:100%;border-radius:16px;display:block;aspect-ratio:1/1;object-fit:contain;background:#fff}
-.tag{position:absolute;top:28px;left:28px;background:var(--acc);color:#fff;font:700 15px Outfit,sans-serif;padding:6px 12px;border-radius:999px}
-h2{font:700 18px/1.2 Outfit,sans-serif;margin:0 0 2px}
-.day h2{font-size:22px;margin:14px 0 4px}
-.pr{color:var(--sun);font-weight:600}
-.pr s{color:var(--mute);font-weight:400;margin-left:6px}
-.pr.big{font:800 30px Outfit,sans-serif}
-.pr.big s{font:400 16px Inter,sans-serif}
-.off{background:#2fbf71;color:#fff;font:700 13px Inter,sans-serif;padding:2px 8px;border-radius:6px;vertical-align:middle}
-.rt{color:var(--mute);font-size:14px}
-a.buy{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--acc);color:#fff;font:700 16px Outfit,sans-serif;text-decoration:none}
-a.buy.wide{display:flex;width:100%;min-height:56px;font-size:20px;margin-top:12px}
-.find{display:flex;margin:20px 0 12px}
-input{flex:1;font:16px Inter,sans-serif;padding:12px 16px;min-height:48px;border-radius:999px;border:2px solid #2b6b64;background:var(--bg2);color:var(--ink)}
-input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.chips button{flex:none;font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--sun);color:#1b1b1b}
-ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
-li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:12px}
-.pic{width:96px;height:96px;border-radius:14px;position:relative;background:#fff}
-.pic img{width:100%;height:100%;object-fit:contain;border-radius:14px}
-.n{position:absolute;top:-6px;left:-6px;background:var(--acc);color:#fff;font:700 13px Outfit,sans-serif;border-radius:999px;padding:2px 8px}
+.top{background:var(--sun);padding:28px 16px 64px;border-radius:0 0 36px 36px;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.55) 0 60px,transparent 61px),radial-gradient(circle at 92% 75%,rgba(255,255,255,.35) 0 90px,transparent 91px);pointer-events:none}
+.wrap{max-width:620px;margin:0 auto;position:relative}
+.brand{display:flex;align-items:center;gap:14px}
+.av{width:72px;height:72px;border-radius:50%;border:3px solid var(--ink);object-fit:cover;flex:none;background:#fff}
+h1{font:800 clamp(26px,7vw,36px)/1 "Bricolage Grotesque",sans-serif;margin:0;letter-spacing:-.02em}
+.sub{margin:4px 0 0;font-weight:500}
+.social{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.social a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--ink);color:#fff;font:700 14px Inter,sans-serif;text-decoration:none}
+.social a svg{width:16px;height:16px;fill:currentColor}
+main{max-width:620px;margin:-44px auto 0;padding:0 16px 56px;position:relative}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--paper);border-radius:var(--r);padding:14px;box-shadow:var(--sh);margin-bottom:18px}
+.how div{text-align:center;font-size:13px;line-height:1.3;color:var(--mute)}
+.how b{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:var(--sun);color:var(--ink);font:800 15px "Bricolage Grotesque",sans-serif}
+.how strong{color:var(--ink);display:block}
+.day{background:var(--paper);border-radius:28px;padding:14px;box-shadow:var(--sh);position:relative;border:3px solid var(--ink)}
+.day .ph{position:relative;border-radius:18px;background:#fff;overflow:hidden}
+.day img{width:100%;display:block;aspect-ratio:1/1;object-fit:contain}
+.tag{position:absolute;top:12px;left:12px;background:var(--ink);color:var(--sun);font:800 14px "Bricolage Grotesque",sans-serif;padding:6px 12px;border-radius:999px}
+.burst{position:absolute;top:10px;right:10px;width:78px;height:78px;display:grid;place-items:center;text-align:center;background:var(--hot);color:#fff;font:800 20px/1 "Bricolage Grotesque",sans-serif;clip-path:polygon(50% 0,61% 12%,76% 6%,80% 21%,95% 24%,90% 39%,100% 50%,90% 61%,95% 76%,80% 79%,76% 94%,61% 88%,50% 100%,39% 88%,24% 94%,20% 79%,5% 76%,10% 61%,0 50%,10% 39%,5% 24%,20% 21%,24% 6%,39% 12%);transform:rotate(8deg)}
+.burst small{display:block;font-size:11px}
+.day h2{font:800 22px/1.15 "Bricolage Grotesque",sans-serif;margin:14px 4px 6px}
+.pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pr .v{font:800 22px "Bricolage Grotesque",sans-serif}
+.pr s{color:var(--mute);font-size:14px}
+.big .v{font-size:36px}
+.day .pr,.day .meta{margin:0 4px}
+.meta{color:var(--mute);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+.meta .ok{color:var(--go);font-weight:700}
+a.buy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;background:var(--hot);color:#fff;font:800 16px "Bricolage Grotesque",sans-serif;text-decoration:none;margin-top:10px;box-shadow:0 4px 0 #b8203a;transition:transform .1s,box-shadow .1s}
+a.buy:active{transform:translateY(3px);box-shadow:0 1px 0 #b8203a}
+a.buy.wide{min-height:60px;font-size:21px;border-radius:18px;margin:14px 0 2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 10px;margin-top:8px}
+.find{position:relative}
+.find svg{position:absolute;left:16px;top:50%;width:20px;height:20px;transform:translateY(-50%);fill:var(--mute)}
+input{width:100%;font:16px Inter,sans-serif;padding:12px 16px 12px 46px;min-height:52px;border-radius:16px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips button{flex:none;font:700 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--sun)}
+.ttl{font:800 20px "Bricolage Grotesque",sans-serif;margin:12px 2px 10px}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+li{background:var(--paper);border-radius:var(--r);padding:10px;box-shadow:var(--sh);display:flex;flex-direction:column}
+.pic{position:relative;border-radius:16px;background:#fff;aspect-ratio:1/1;border:1px solid var(--line)}
+.pic img{width:100%;height:100%;object-fit:contain;border-radius:16px}
+.n{position:absolute;top:8px;left:8px;background:var(--sun);color:var(--ink);font:800 13px "Bricolage Grotesque",sans-serif;border-radius:999px;padding:3px 9px;border:2px solid var(--ink)}
+.off{position:absolute;bottom:8px;right:8px;background:var(--hot);color:#fff;font:800 13px "Bricolage Grotesque",sans-serif;border-radius:8px;padding:3px 7px}
+li h2{font:600 14px/1.3 Inter,sans-serif;margin:10px 2px 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+li .pr,li .meta{margin:0 2px}
+li .meta{font-size:12px}
+li .sp{flex:1;min-height:8px}
 .empty{text-align:center;color:var(--mute);padding:24px}
-footer{margin-top:28px;text-align:center;color:var(--mute);font-size:13px}
+@media (min-width:560px){ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
+<div class="top"><div class="wrap">
+ <div class="brand">
+  <img class="av" src="imgs/logo.jpg" alt="Logo Achadinhos do Mercado_01" width="72" height="72">
+  <div><h1>Achadinhos do Mercado_01</h1><p class="sub">Os melhores achados com desconto, todo dia 🔥</p></div>
+ </div>
+ <nav class="social" aria-label="Redes sociais">
+  <a href="https://www.tiktok.com/@achadinhosdomercado_01" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.8 4 4v3.1a7.4 7.4 0 0 1-4-1.3v6.4A6.2 6.2 0 1 1 10.4 9v3.2a3 3 0 1 0 3 3V3z"/></svg>TikTok</a>
+  <a href="https://www.instagram.com/achadinhosdomercado013/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.3 5.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>Instagram</a>
+  <a href="https://www.youtube.com/@achadinhosdomercado01" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.6 3.1z"/></svg>YouTube</a>
+ </nav>
+</div></div>
 <main>
-<header>
- <img class="av" src="imgs/logo.jpg" alt="Logo Achadinhos do Mercado_01" width="120" height="120">
- <h1>Achadinhos do Mercado_01</h1>
- <a class="handle" href="https://www.tiktok.com/@achadinhosdomercado_01" target="_blank" rel="noopener">@achadinhosdomercado_01 no TikTok</a>
- <p>Viu no vídeo? Procure o número e toque em Comprar.</p>
-</header>
+<section class="how" aria-label="Como comprar">
+ <div><b>1</b><strong>Viu o vídeo</strong>guarde o nº</div>
+ <div><b>2</b><strong>Procure aqui</strong>pelo número</div>
+ <div><b>3</b><strong>Toque em Comprar</strong>no Mercado Livre</div>
+</section>
 <section class="day" id="day"><p class="empty">Carregando…</p></section>
-<div class="find"><input id="q" type="search" placeholder="Número do vídeo ou nome do produto" aria-label="Buscar produto"></div>
-<div class="chips" id="chips" role="group" aria-label="Categorias"></div>
+<div class="bar">
+ <div class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg><input id="q" type="search" inputmode="search" placeholder="Nº do vídeo ou nome do produto" aria-label="Buscar produto"></div>
+ <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
+</div>
+<h2 class="ttl" id="ttl">Todos os achados</h2>
 <ul id="list"></ul>
-<p class="empty" id="none" hidden>Nenhum produto encontrado.</p>
+<p class="empty" id="none" hidden>Nenhum produto encontrado. Confira o número do vídeo 😉</p>
 </main>
 <script>
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>typeof v==="number"?"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
-const off=x=>x.preco_antigo>x.preco?Math.round((1-x.preco/x.preco_antigo)*100)+"% OFF":"";
+const pct=x=>x.preco_antigo>x.preco?Math.round((1-x.preco/x.preco_antigo)*100):0;
+const dm=d=>d?esc(d.split("-").reverse().slice(0,2).join("/")):"";
 let P=[],cat="Todos";
 const chips=()=>{const cats=["Todos",...new Set(P.map(x=>x.categoria).filter(Boolean))];$("chips").innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")};
-const price=(x,big)=>`<div class="pr${big?" big":""}">${brl(x.preco)}${x.preco_antigo?`<s>${brl(x.preco_antigo)}</s>`:""}${off(x)?` <b class="off">${off(x)}</b>`:""}</div>${x.avaliacao?`<div class="rt">★ ${esc(x.avaliacao)}</div>`:""}${x.conferido?`<div class="rt">Preço conferido em ${esc(x.conferido.split("-").reverse().slice(0,2).join("/"))}</div>`:""}`;
+const price=(x,big)=>`<div class="pr${big?" big":""}"><span class="v">${brl(x.preco)}</span>${x.preco_antigo>x.preco?`<s>${brl(x.preco_antigo)}</s>`:""}</div>`;
+const meta=x=>`<div class="meta">${x.avaliacao?`<span>★ ${esc(x.avaliacao)}</span>`:""}${x.conferido?`<span class="ok">✓ preço de ${dm(x.conferido)}</span>`:""}</div>`;
 const draw=()=>{
- const q=$("q").value.trim().toLowerCase().replace("#","");
+ const q=$("q").value.trim().toLowerCase().replace(/^(n[ºo°]?|#)\s*/,"");
  const r=P.filter(x=>(cat==="Todos"||x.categoria===cat)&&(!q||String(x.n)===q||String(x.titulo).toLowerCase().includes(q)));
- $("list").innerHTML=r.map(x=>`<li><div class="pic"><span class="n">#${esc(x.n)}</span><img src="${esc(x.imagem)}" alt="" loading="lazy"></div><div><h2>${esc(x.titulo)}</h2>${price(x)}<a class="buy" href="${esc(x.link)}" target="_blank" rel="noopener sponsored">Comprar</a></div></li>`).join("");
+ $("ttl").textContent=q?`Resultado (${r.length})`:cat==="Todos"?"Todos os achados":cat;
+ $("list").innerHTML=r.map(x=>`<li><div class="pic"><span class="n">nº ${esc(x.n)}</span>${pct(x)?`<span class="off">-${pct(x)}%</span>`:""}<img src="${esc(x.imagem)}" alt="" loading="lazy"></div><h2>${esc(x.titulo)}</h2>${price(x)}${meta(x)}<div class="sp"></div><a class="buy" href="${esc(x.link)}" target="_blank" rel="noopener sponsored">Comprar</a></li>`).join("");
  $("none").hidden=r.length>0;
 };
 fetch("produtos.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
  P=d.filter(x=>!x.esgotado).sort((a,b)=>b.n-a.n);const D=P[0];
- if(D)$("day").innerHTML=`<span class="tag">Produto do dia · nº ${esc(D.n)}</span><img src="${esc(D.imagem)}" alt="${esc(D.titulo)}"><h2>${esc(D.titulo)}</h2>${price(D,true)}<a class="buy wide" href="${esc(D.link)}" target="_blank" rel="noopener sponsored">Comprar agora</a>`;
+ if(D)$("day").innerHTML=`<div class="ph"><span class="tag">⭐ Achado do dia · nº ${esc(D.n)}</span>${pct(D)?`<span class="burst"><span>-${pct(D)}%<small>OFF</small></span></span>`:""}<img src="${esc(D.imagem)}" alt="${esc(D.titulo)}"></div><h2>${esc(D.titulo)}</h2>${price(D,true)}${meta(D)}<a class="buy wide" href="${esc(D.link)}" target="_blank" rel="noopener sponsored">Comprar agora →</a>`;
  chips();draw();
 }).catch(()=>{$("day").innerHTML='<p class="empty">Não foi possível carregar os produtos. Tente de novo.</p>'});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;chips();draw()});
