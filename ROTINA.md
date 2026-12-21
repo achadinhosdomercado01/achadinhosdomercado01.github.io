@@ -35,7 +35,7 @@ Copie o texto entre as linhas e cole no Claude do Chrome (ou agende para rodar t
 7. Espere uns 5 minutos. O robô do GitHub faz o vídeo sozinho. Ele aparece em
    https://github.com/achadinhosdomercado01/achadinhosdomercado01.github.io/tree/main/videos como `NÚMERO.mp4`, junto com `NÚMERO-legenda.txt`.
 8. Abra o vídeo `NÚMERO.mp4` e o `NÚMERO-legenda.txt` para conferir se ficaram bons (não precisa baixar: o robô posta sozinho).
-9. **Publicação (automática):** não poste à mão. O robô do GitHub publica sozinho **1 vídeo por dia: às 16h no YouTube Shorts e às 19h no Instagram Reels** (o TikTok é postado pelo Chrome às 20h). Para conferir, abra https://github.com/achadinhosdomercado01/achadinhosdomercado01.github.io/actions e veja se "Publicar vídeos…" ficou verde; o que já saiu fica em `videos/postados.json`.
+9. **Publicação (automática):** não poste à mão. O robô do GitHub publica sozinho **2 vídeos por dia: às 7h sobe os 2 no YouTube Shorts agendados para 12h e 16h, e posta no Instagram Reels às 12h e às 19h** (o TikTok é agendado pelo Chrome às 10h para 12h e 20h). Para conferir, abra https://github.com/achadinhosdomercado01/achadinhosdomercado01.github.io/actions e veja se "Publicar vídeos…" ficou verde; o que já saiu fica em `videos/postados.json`.
 10. **TikTok (1 toque):** o vídeo chega no TikTok como **privado** ("Só eu"). No celular, abra o TikTok → Perfil → o vídeo novo → "..." → Configurações de privacidade → "Todos". Pronto, ficou público.
 11. Depois de publicar, durante o dia, veja os comentários "EU QUERO":
     - Instagram: responda por Direct com o link do site https://achadinhosdomercado01.github.io/ (procure o número do produto).
