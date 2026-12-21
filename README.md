@@ -47,3 +47,10 @@ No TikTok e no YouTube a resposta continua sendo à mão.
 
 - Quando o Reel sai no Instagram, o robô posta o mesmo vídeo nos **Stories** (fica em `instagram_story` no `videos/postados.json`). Se o Story falhar, o Reel continua valendo.
 - Toda manhã a tarefa do produto do dia confere no Mercado Livre o preço dos vídeos que ainda vão sair. Se o preço mudou e o vídeo ainda não saiu em nenhuma rede, ela atualiza o preço e o vídeo é refeito. Se ficou caro demais ou acabou, ela marca `"pausado": true` no `produtos.json` e o robô pula esse número (e `"esgotado": true` esconde do site).
+
+## Horários agendados (sem atraso do GitHub)
+
+- **YouTube:** o robô sobe o vídeo às 7h como privado, com `publishAt` para as 16h; o próprio YouTube deixa público às 16h em ponto.
+- **Instagram:** o Agendador de Tarefas do Windows do PC do dono ("Achadinhos - Instagram 19h", script em `%USERPROFILE%\Achadinhos\disparar-instagram.ps1`) roda `gh workflow run publicar.yml -f redes=instagram -f limite=1` às 19h. O horário das 19h do próprio GitHub fica de reserva.
+- **TikTok:** a tarefa do Claude das 10h agenda o vídeo do dia no TikTok Studio para as 20h.
+- Trava: com `limite=1` (e nos horários agendados) sai no máximo 1 vídeo por dia em cada rede (`youtube_em`, `instagram_em`, `tiktok_em` em `videos/postados.json`).
