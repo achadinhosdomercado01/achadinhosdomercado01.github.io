@@ -147,6 +147,14 @@ def postar_youtube(n, leg, token, hora=None):
     elif not quando and status != "public":
         print(f"  AVISO: o YouTube deixou o vídeo como '{status}'. Projetos da API não verificados só podem "
               "enviar vídeos privados; veja o README.")
+    capa = os.path.join(VIDEOS, f"{n}-capa.jpg")
+    if os.path.exists(capa):
+        try:
+            http("POST", f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid['id']}",
+                 open(capa, "rb").read(), {"Authorization": f"Bearer {token}", "Content-Type": "image/jpeg"})
+            print("  YouTube: capa colocada.")
+        except Exception as e:  # canal sem verificação por telefone não pode usar capa própria
+            print(f"  YouTube: não deu para colocar a capa ({str(e)[:200]})")
     return vid["id"]
 
 
@@ -164,16 +172,19 @@ def esperar_url(url, tamanho, tentativas=30):
     raise RuntimeError(f"o vídeo não ficou disponível em {url}")
 
 
-def ig_campos(leg, tipo):
+def ig_campos(leg, tipo, n=None):
     if tipo == "STORIES":
         return {"media_type": "STORIES"}
-    return {"media_type": "REELS", "caption": leg["instagram"], "share_to_feed": "true"}
+    c = {"media_type": "REELS", "caption": leg["instagram"], "share_to_feed": "true"}
+    if n is not None and os.path.exists(os.path.join(VIDEOS, f"{n}-capa.jpg")):
+        c["cover_url"] = f"{BASE_URL}{n}-capa.jpg"  # capa feita pelo robô
+    return c
 
 
 def ig_container_upload(n, leg, uid, tok, tipo="REELS"):
     """Envia o arquivo direto para a Meta (upload "resumable"), sem a Meta precisar baixar do site."""
     caminho = os.path.join(VIDEOS, f"{n}.mp4")
-    corpo = urllib.parse.urlencode(dict(ig_campos(leg, tipo), upload_type="resumable", access_token=tok)).encode()
+    corpo = urllib.parse.urlencode(dict(ig_campos(leg, tipo, n), upload_type="resumable", access_token=tok)).encode()
     _, _, r = http("POST", f"{GRAPH}/{uid}/media", corpo)
     resp = json.loads(r)
     container = resp["id"]
@@ -188,7 +199,7 @@ def ig_container_upload(n, leg, uid, tok, tipo="REELS"):
 def ig_container_url(n, leg, uid, tok, tipo="REELS"):
     url = f"{BASE_URL}{n}.mp4"
     esperar_url(url, os.path.getsize(os.path.join(VIDEOS, f"{n}.mp4")))
-    corpo = urllib.parse.urlencode(dict(ig_campos(leg, tipo), video_url=url, access_token=tok)).encode()
+    corpo = urllib.parse.urlencode(dict(ig_campos(leg, tipo, n), video_url=url, access_token=tok)).encode()
     _, _, r = http("POST", f"{GRAPH}/{uid}/media", corpo)
     return json.loads(r)["id"]
 

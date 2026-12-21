@@ -431,6 +431,33 @@ def fazer(p, foto_img, saida):
     pr.stdin.close(); pr.wait(); os.remove(wav)
     if pr.returncode: raise SystemExit("ffmpeg falhou")
 
+def fazer_capa(p, foto_img, saida):
+    """Capa (thumb) vertical 1080x1920: o problema em cima, o produto grande e o preço embaixo."""
+    _, X = roteiro(p)
+    h = p.get("historia") or historia_padrao(p, X)
+    g = h["gancho"]; texto = (g.get("texto") or g["fala"]).upper()
+    im = Image.new("RGB", (W, H)); d = ImageDraw.Draw(im)
+    rays(d, W / 2, 1050, .2, (255, 225, 90), (255, 196, 40))
+    vg = Image.new("L", (W // 4, H // 4), 0); ImageDraw.Draw(vg).ellipse((-60, -40, W // 4 + 60, H // 4 + 40), fill=255)
+    im.paste(Image.new("RGB", (W, H), (120, 40, 0)), (0, 0), vg.filter(ImageFilter.GaussianBlur(40)).resize((W, H)).point(lambda v: int((255 - v) * .45)))
+    pal = texto.split(); meio = (len(pal) + 1) // 2
+    linhas = [" ".join(pal[:meio]), " ".join(pal[meio:])] if len(pal) > 2 else [texto]
+    for i, lin in enumerate(l for l in linhas if l):
+        stamp(im, lin, 290 + i * 250, 1, bg=RED if i == 0 else WHITE, fg=WHITE if i == 0 else RED, size=175, rot=(-4, 3)[i])
+    Foto(foto_img).card(im, W / 2, 1060, 760, rot=-3, maxh=700)
+    e = g.get("emojis") or ["😱", "👀"]
+    emoji(im, e[0], 190, 1380, 300, rot=-10)
+    if len(e) > 1: emoji(im, e[1], 900, 760, 230, rot=12)
+    stamp(im, f"SÓ R$ {int(X['preco'])}!", 1600, 1, bg=DK, fg=GOLD, size=200, rot=-3)
+    if X["off"] >= 5:
+        b = Image.new("RGBA", (300, 300), (0, 0, 0, 0)); bd = ImageDraw.Draw(b)
+        pts = [(150 + (150 if k % 2 == 0 else 118) * math.cos(k * math.pi / 12), 150 + (150 if k % 2 == 0 else 118) * math.sin(k * math.pi / 12)) for k in range(24)]
+        bd.polygon(pts, fill=RED, outline=DK); bd.text((150, 128), f"-{X['off']}%", font=A(92), fill=WHITE, anchor="mm"); bd.text((150, 205), "OFF", font=A(52), fill=WHITE, anchor="mm")
+        b = b.rotate(12, resample=Image.BICUBIC); im.paste(b, (W - 330, 1270), b)
+    t = f"nº {p['n']}"; f = A(70); tw = d.textlength(t, font=f)
+    d.rounded_rectangle((40, 40, 40 + tw + 60, 140), 50, fill=GOLD, outline=DK, width=6); d.text((70, 48), t, font=f, fill=DK)
+    im.save(saida, quality=90)
+
 SITE = "https://achadinhosdomercado01.github.io/"
 
 def legenda_post(p):
@@ -462,10 +489,19 @@ def main():
     os.makedirs(os.path.join(RAIZ, "videos"), exist_ok=True)
     for p in prods:
         out = os.path.join(RAIZ, "videos", f"{p['n']}.mp4")
+        capa = os.path.join(RAIZ, "videos", f"{p['n']}-capa.jpg")
         if so is not None and p["n"] != so: continue
-        if so is None and os.path.exists(out): continue
+        if so is None and os.path.exists(out):
+            if not os.path.exists(capa) and not p.get("pausado"):
+                try:
+                    fazer_capa(p, abrir_imagem(p["imagem"]), capa); print("capa feita:", capa)
+                except Exception as e:
+                    print("capa: erro", e)
+            continue
         print("fazendo vídeo do produto", p["n"], p["titulo"])
-        fazer(p, abrir_imagem(p["imagem"]), out)
+        foto = abrir_imagem(p["imagem"])
+        fazer(p, foto, out)
+        fazer_capa(p, foto, capa)
         open(os.path.join(RAIZ, "videos", f"{p['n']}-legenda.txt"), "w", encoding="utf-8").write(legenda_post(p))
         print("pronto:", out)
 
