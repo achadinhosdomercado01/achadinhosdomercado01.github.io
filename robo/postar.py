@@ -159,28 +159,44 @@ def ig_container_url(n, leg, uid, tok, tipo="REELS"):
     return json.loads(r)["id"]
 
 
-def postar_instagram(n, leg, tipo="REELS"):
-    """Publica o vídeo como Reel (com legenda) ou como Story (tipo="STORIES")."""
-    uid, tok = os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"]
-    try:
-        container = ig_container_upload(n, leg, uid, tok, tipo)
-    except Exception as e:
-        print(f"  envio direto ao Instagram falhou ({e}); tentando pelo link do site")
-        container = ig_container_url(n, leg, uid, tok, tipo)
+def ig_esperar(container, tok):
+    """Espera a Meta processar o vídeo. Devolve None se ficou pronto, ou o motivo da recusa."""
     for _ in range(60):  # até ~10 min processando
         _, _, r = http("GET", f"{GRAPH}/{container}?" + urllib.parse.urlencode(
             {"fields": "status_code,status", "access_token": tok}))
         st = json.loads(r)
         if st.get("status_code") == "FINISHED":
-            break
+            return None
         if st.get("status_code") in ("ERROR", "EXPIRED"):
-            raise RuntimeError(f"Instagram recusou o vídeo: {st}")
+            return f"Instagram recusou o vídeo: {st}"
         time.sleep(10)
-    else:
-        raise RuntimeError("Instagram demorou demais para processar o vídeo")
-    corpo = urllib.parse.urlencode({"creation_id": container, "access_token": tok}).encode()
-    _, _, r = http("POST", f"{GRAPH}/{uid}/media_publish", corpo)
-    return json.loads(r)["id"]
+    return "Instagram demorou demais para processar o vídeo"
+
+
+def postar_instagram(n, leg, tipo="REELS"):
+    """Publica o vídeo como Reel (com legenda) ou como Story (tipo="STORIES").
+    A Meta às vezes recusa um envio sem motivo ("ProcessingFailedError", 2207076),
+    então tenta de novo com um envio novo antes de desistir."""
+    uid, tok = os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"]
+    tentativas = [ig_container_upload, ig_container_upload, ig_container_url, ig_container_upload, ig_container_url]
+    erro = None
+    for i, criar in enumerate(tentativas, 1):
+        if i > 1:
+            print(f"  tentando de novo ({i}/{len(tentativas)}) daqui a 60 s...")
+            time.sleep(60)
+        try:
+            container = criar(n, leg, uid, tok, tipo)
+        except Exception as e:
+            erro = f"envio ({criar.__name__}) falhou: {e}"
+            print(f"  {erro}")
+            continue
+        erro = ig_esperar(container, tok)
+        if erro is None:
+            corpo = urllib.parse.urlencode({"creation_id": container, "access_token": tok}).encode()
+            _, _, r = http("POST", f"{GRAPH}/{uid}/media_publish", corpo)
+            return json.loads(r)["id"]
+        print(f"  {erro}")
+    raise RuntimeError(erro)
 
 
 # ---------- TikTok ----------
