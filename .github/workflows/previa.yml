@@ -19,7 +19,7 @@ jobs:
           sys.path.insert(0, "robo")
           import fazer_video as fv
           fv.recursos()
-          p = [x for x in json.load(open("produtos.json", encoding="utf-8")) if x["n"] == 3][0]
+          p = [x for x in json.load(open("produtos.json", encoding="utf-8")) if x["n"] == int(__import__("os").environ.get("NUM","3"))][0]
           fv.fazer(p, fv.abrir_imagem(p["imagem"]), "previa.mp4")
           PY
       - uses: actions/upload-artifact@v4

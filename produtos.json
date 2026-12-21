@@ -6,9 +6,13 @@
     "nome_curto": "relógio",
     "categoria": "Relógios",
     "preco": 128.16,
-    "preco_antigo": 320.40,
+    "preco_antigo": 320.4,
     "avaliacao": "4.9 · +1000 vendidos",
-    "vantagens": ["À prova d'água", "Brilha no escuro", "Nota 4.9"],
+    "vantagens": [
+      "À prova d'água",
+      "Brilha no escuro",
+      "Nota 4.9"
+    ],
     "imagem": "imgs/1.jpg",
     "link": "https://meli.la/1oYtPYu"
   },
@@ -19,11 +23,50 @@
     "nome_curto": "embaralhador",
     "categoria": "Brinquedos e Jogos",
     "preco": 34.43,
-    "preco_antigo": 38.00,
+    "preco_antigo": 38.0,
     "avaliacao": "4.7 · +10mil vendidos",
-    "vantagens": ["Embaralha automático", "Dois baralhos", "Compacto"],
+    "vantagens": [
+      "Embaralha automático",
+      "Dois baralhos",
+      "Compacto"
+    ],
     "imagem": "https://http2.mlstatic.com/D_NQ_NP_946509-MLA111286541504_052026-O.webp",
-    "link": "https://meli.la/26Reu38"
+    "link": "https://meli.la/26Reu38",
+    "historia": {
+      "titulo": "Ninguém aguenta mais embaralhar! 😩 Resolvi com R$ 34",
+      "gancho": {
+        "fala": "Quem vai embaralhar dessa vez?!",
+        "texto": "QUEM VAI EMBARALHAR?!",
+        "emojis": [
+          "😩",
+          "🃏"
+        ]
+      },
+      "problema": {
+        "fala": "Sempre demora, as cartas caem e o jogo esfria.",
+        "texto": "DEMORA DEMAIS!",
+        "emojis": [
+          "😴",
+          "🃏",
+          "⏰"
+        ]
+      },
+      "virada": {
+        "fala": "Até que eu achei isso no Mercado Livre.",
+        "texto": "ATÉ QUE EU ACHEI ISSO...",
+        "emojis": [
+          "👀",
+          "✨"
+        ]
+      },
+      "produto": {
+        "fala": "Embaralhador automático: aperta o botão e pronto!",
+        "texto": "EMBARALHADOR AUTOMÁTICO",
+        "emojis": [
+          "🤩"
+        ]
+      }
+    }
   },
   {
     "n": 3,
@@ -32,10 +75,49 @@
     "nome_curto": "potes de vidro",
     "categoria": "Casa",
     "preco": 35.89,
-    "preco_antigo": 57.90,
+    "preco_antigo": 57.9,
     "avaliacao": "4.8 · +1000 vendidos",
-    "vantagens": ["Vidro hermético", "Tampa de cortiça", "Adesivos inclusos"],
+    "vantagens": [
+      "Vidro hermético",
+      "Tampa de cortiça",
+      "Adesivos inclusos"
+    ],
     "imagem": "https://http2.mlstatic.com/D_NQ_NP_718445-MLA111451903404_052026-O.webp",
-    "link": "https://meli.la/2bFZsto"
+    "link": "https://meli.la/2bFZsto",
+    "historia": {
+      "titulo": "Formiga no açúcar de novo?! 😩 Resolvi com R$ 35",
+      "gancho": {
+        "fala": "Formiga no açúcar de novo?!",
+        "texto": "FORMIGA NO AÇÚCAR?!",
+        "emojis": [
+          "😩",
+          "🐜"
+        ]
+      },
+      "problema": {
+        "fala": "Pacote aberto, café sem cheiro e açúcar empedrado.",
+        "texto": "PACOTE ABERTO NÃO DÁ!",
+        "emojis": [
+          "😤",
+          "☕",
+          "🐜"
+        ]
+      },
+      "virada": {
+        "fala": "Até que eu achei isso no Mercado Livre.",
+        "texto": "ATÉ QUE EU ACHEI ISSO...",
+        "emojis": [
+          "👀",
+          "✨"
+        ]
+      },
+      "produto": {
+        "fala": "Três potes de vidro que fecham bem, com tampa de cortiça.",
+        "texto": "KIT 3 POTES DE VIDRO",
+        "emojis": [
+          "😍"
+        ]
+      }
+    }
   }
 ]
