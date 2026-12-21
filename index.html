@@ -77,7 +77,7 @@ const draw=()=>{
  $("none").hidden=r.length>0;
 };
 fetch("produtos.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
- P=d.sort((a,b)=>b.n-a.n);const D=P[0];
+ P=d.filter(x=>!x.esgotado).sort((a,b)=>b.n-a.n);const D=P[0];
  if(D)$("day").innerHTML=`<span class="tag">Produto do dia · nº ${esc(D.n)}</span><img src="${esc(D.imagem)}" alt="${esc(D.titulo)}"><h2>${esc(D.titulo)}</h2>${price(D,true)}<a class="buy wide" href="${esc(D.link)}" target="_blank" rel="noopener sponsored">Comprar agora</a>`;
  chips();draw();
 }).catch(()=>{$("day").innerHTML='<p class="empty">Não foi possível carregar os produtos. Tente de novo.</p>'});

@@ -130,11 +130,16 @@ def esperar_url(url, tamanho, tentativas=30):
     raise RuntimeError(f"o vídeo não ficou disponível em {url}")
 
 
-def ig_container_upload(n, leg, uid, tok):
+def ig_campos(leg, tipo):
+    if tipo == "STORIES":
+        return {"media_type": "STORIES"}
+    return {"media_type": "REELS", "caption": leg["instagram"], "share_to_feed": "true"}
+
+
+def ig_container_upload(n, leg, uid, tok, tipo="REELS"):
     """Envia o arquivo direto para a Meta (upload "resumable"), sem a Meta precisar baixar do site."""
     caminho = os.path.join(VIDEOS, f"{n}.mp4")
-    corpo = urllib.parse.urlencode({"media_type": "REELS", "upload_type": "resumable", "caption": leg["instagram"],
-                                    "share_to_feed": "true", "access_token": tok}).encode()
+    corpo = urllib.parse.urlencode(dict(ig_campos(leg, tipo), upload_type="resumable", access_token=tok)).encode()
     _, _, r = http("POST", f"{GRAPH}/{uid}/media", corpo)
     resp = json.loads(r)
     container = resp["id"]
@@ -146,22 +151,22 @@ def ig_container_upload(n, leg, uid, tok):
     return container
 
 
-def ig_container_url(n, leg, uid, tok):
+def ig_container_url(n, leg, uid, tok, tipo="REELS"):
     url = f"{BASE_URL}{n}.mp4"
     esperar_url(url, os.path.getsize(os.path.join(VIDEOS, f"{n}.mp4")))
-    corpo = urllib.parse.urlencode({"media_type": "REELS", "video_url": url, "caption": leg["instagram"],
-                                    "share_to_feed": "true", "access_token": tok}).encode()
+    corpo = urllib.parse.urlencode(dict(ig_campos(leg, tipo), video_url=url, access_token=tok)).encode()
     _, _, r = http("POST", f"{GRAPH}/{uid}/media", corpo)
     return json.loads(r)["id"]
 
 
-def postar_instagram(n, leg):
+def postar_instagram(n, leg, tipo="REELS"):
+    """Publica o vídeo como Reel (com legenda) ou como Story (tipo="STORIES")."""
     uid, tok = os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"]
     try:
-        container = ig_container_upload(n, leg, uid, tok)
+        container = ig_container_upload(n, leg, uid, tok, tipo)
     except Exception as e:
         print(f"  envio direto ao Instagram falhou ({e}); tentando pelo link do site")
-        container = ig_container_url(n, leg, uid, tok)
+        container = ig_container_url(n, leg, uid, tok, tipo)
     for _ in range(60):  # até ~10 min processando
         _, _, r = http("GET", f"{GRAPH}/{container}?" + urllib.parse.urlencode(
             {"fields": "status_code,status", "access_token": tok}))
@@ -251,6 +256,11 @@ def main():
         numeros = [x for x in numeros if str(x) == so.strip()]
     postados = carregar_postados()
     token, tt_tok, falhas = None, None, 0
+    try:  # produtos com "pausado": true (preço subiu ou acabou) ficam de fora
+        pausados = {str(p["n"]) for p in json.load(open(os.path.join(os.path.dirname(VIDEOS), "produtos.json"),
+                                                        encoding="utf-8")) if p.get("pausado")}
+    except Exception:
+        pausados = set()
 
     limite = int(os.environ.get("LIMITE") or 0)  # 0 = sem limite
     feitos = 0
@@ -258,6 +268,9 @@ def main():
         if limite and feitos >= limite:
             print(f"Limite de {limite} vídeo(s) por horário atingido; o resto fica para o próximo horário.")
             break
+        if str(n) in pausados:
+            print(f"nº {n}: produto pausado (preço mudou ou acabou), pulando.")
+            continue
         reg = postados.setdefault(str(n), {})
         falta = ((tem_yt and "youtube" not in reg) or (tem_ig and "instagram" not in reg)
                  or (tem_tt and "tiktok" not in reg))
@@ -280,6 +293,12 @@ def main():
                 reg["instagram"] = postar_instagram(n, leg)
                 print(f"nº {n}: Instagram ok -> id {reg['instagram']}")
                 salvar_postados(postados)
+                try:
+                    reg["instagram_story"] = postar_instagram(n, leg, "STORIES")
+                    print(f"nº {n}: Story do Instagram ok -> id {reg['instagram_story']}")
+                    salvar_postados(postados)
+                except Exception as e:
+                    print(f"nº {n}: Story do Instagram não saiu (o Reel saiu normal): {e}")
             except Exception as e:
                 falhas += 1; print(f"nº {n}: Instagram FALHOU: {e}")
         if tem_tt and "tiktok" not in reg:

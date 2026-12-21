@@ -42,3 +42,8 @@ Actions → "Fazer vídeos dos produtos novos" → Run workflow → digite o nú
 O workflow **Responder "EU QUERO" no Instagram** roda de 15 em 15 minutos (`robo/responder.py`). Quem comentar "quero" ou "link" num Reel recebe o link de afiliado do produto no **Direct**, e o comentário ganha uma resposta pública ("Te mandei o link no Direct! 📩"). Se o Direct falhar, a resposta pública manda procurar o nº no site. Cada comentário é respondido uma vez só (anotado em `videos/respondidos.json`).
 Para testar sem mandar nada: Actions → Responder "EU QUERO" → Run workflow → modo `teste`.
 No TikTok e no YouTube a resposta continua sendo à mão.
+
+## Stories e conferência de preço
+
+- Quando o Reel sai no Instagram, o robô posta o mesmo vídeo nos **Stories** (fica em `instagram_story` no `videos/postados.json`). Se o Story falhar, o Reel continua valendo.
+- Toda manhã a tarefa do produto do dia confere no Mercado Livre o preço dos vídeos que ainda vão sair. Se o preço mudou e o vídeo ainda não saiu em nenhuma rede, ela atualiza o preço e o vídeo é refeito. Se ficou caro demais ou acabou, ela marca `"pausado": true` no `produtos.json` e o robô pula esse número (e `"esgotado": true` esconde do site).
