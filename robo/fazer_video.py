@@ -285,7 +285,7 @@ def fazer(p, foto_img, saida):
         pal = c["texto"].split(); meio = (len(pal) + 1) // 2
         linhas = [" ".join(pal[:meio]), " ".join(pal[meio:])] if len(pal) > 2 else [c["texto"]]
         for i, lin in enumerate(l for l in linhas if l):
-            stamp(im, lin, 290 + i * 230, 1 + .05 * batida(t + i * .1), bg=RED if i == 0 else WHITE, fg=WHITE if i == 0 else RED, size=190, rot=(-4, 3)[i])
+            stamp(im, lin, 280 + i * 270, 1 + .05 * batida(t + i * .1), bg=RED if i == 0 else WHITE, fg=WHITE if i == 0 else RED, size=190, rot=(-4, 3)[i])
         ator(im, k, lt, emo(c, 0, "😩"), W / 2, 1060, 500)
         emoji(im, emo(c, 1, "😤"), 840, 1290 - 30 * abs(math.sin(lt * 7)), 260, rot=-12 + 6 * math.sin(lt * 6))
         if len(c["emojis"]) > 2: emoji(im, c["emojis"][2], 230, 700 + 20 * math.sin(lt * 5), 220, rot=10)
