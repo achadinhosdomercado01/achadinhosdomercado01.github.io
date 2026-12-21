@@ -14,7 +14,8 @@
       "Nota 4.9"
     ],
     "imagem": "imgs/1.jpg",
-    "link": "https://meli.la/1oYtPYu"
+    "link": "https://meli.la/1oYtPYu",
+    "conferido": "2026-12-21"
   },
   {
     "n": 2,
@@ -66,7 +67,8 @@
           "🤩"
         ]
       }
-    }
+    },
+    "conferido": "2026-12-21"
   },
   {
     "n": 3,
@@ -118,6 +120,7 @@
           "😍"
         ]
       }
-    }
+    },
+    "conferido": "2026-12-21"
   }
 ]

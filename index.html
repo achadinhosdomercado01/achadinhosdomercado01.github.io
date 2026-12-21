@@ -69,7 +69,7 @@ const brl=v=>typeof v==="number"?"R$ "+v.toLocaleString("pt-BR",{minimumFraction
 const off=x=>x.preco_antigo>x.preco?Math.round((1-x.preco/x.preco_antigo)*100)+"% OFF":"";
 let P=[],cat="Todos";
 const chips=()=>{const cats=["Todos",...new Set(P.map(x=>x.categoria).filter(Boolean))];$("chips").innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")};
-const price=(x,big)=>`<div class="pr${big?" big":""}">${brl(x.preco)}${x.preco_antigo?`<s>${brl(x.preco_antigo)}</s>`:""}${off(x)?` <b class="off">${off(x)}</b>`:""}</div>${x.avaliacao?`<div class="rt">★ ${esc(x.avaliacao)}</div>`:""}`;
+const price=(x,big)=>`<div class="pr${big?" big":""}">${brl(x.preco)}${x.preco_antigo?`<s>${brl(x.preco_antigo)}</s>`:""}${off(x)?` <b class="off">${off(x)}</b>`:""}</div>${x.avaliacao?`<div class="rt">★ ${esc(x.avaliacao)}</div>`:""}${x.conferido?`<div class="rt">Preço conferido em ${esc(x.conferido.split("-").reverse().slice(0,2).join("/"))}</div>`:""}`;
 const draw=()=>{
  const q=$("q").value.trim().toLowerCase().replace("#","");
  const r=P.filter(x=>(cat==="Todos"||x.categoria===cat)&&(!q||String(x.n)===q||String(x.titulo).toLowerCase().includes(q)));
