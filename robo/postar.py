@@ -236,6 +236,10 @@ def main():
     tem_yt = all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
     tem_ig = all(os.environ.get(k) for k in ("IG_USER_ID", "IG_ACCESS_TOKEN"))
     tem_tt = all(os.environ.get(k) for k in ("TT_CLIENT_KEY", "TT_CLIENT_SECRET", "TT_REFRESH_TOKEN"))
+    redes = (os.environ.get("REDES") or "").lower()  # ex.: "youtube" -> só o YouTube nesta rodada
+    if redes:
+        tem_yt, tem_ig, tem_tt = tem_yt and "youtube" in redes, tem_ig and "instagram" in redes, tem_tt and "tiktok" in redes
+        print(f"Nesta rodada: só {redes}")
     if not tem_yt: print("YouTube: segredos não configurados, pulando.")
     if not tem_ig: print("Instagram: segredos não configurados, pulando.")
     if not tem_tt: print("TikTok: segredos não configurados, pulando.")

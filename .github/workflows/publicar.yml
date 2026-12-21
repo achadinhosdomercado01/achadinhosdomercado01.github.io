@@ -1,11 +1,12 @@
 name: Publicar vídeos no YouTube, Instagram e TikTok
 
 on:
-  # publica 1 vídeo pendente nos melhores horários do Brasil (horário de Brasília = UTC-3):
-  #   12:00 (almoço) e 19:00 (noite, o horário mais forte para Shorts e Reels)
+  # publica 1 vídeo por dia (horário de Brasília = UTC-3):
+  #   16:00 no YouTube e 19:00 no Instagram
   # o GitHub às vezes atrasa o agendamento uns minutos
   schedule:
-    - cron: "0 22 * * *"   # 19:00 em Brasília
+    - cron: "0 19 * * *"   # 16:00 em Brasília -> YouTube
+    - cron: "0 22 * * *"   # 19:00 em Brasília -> Instagram
   # ou à mão: Actions -> "Publicar vídeos..." -> Run workflow
   workflow_dispatch:
     inputs:
@@ -46,6 +47,8 @@ jobs:
           # TT_REFRESH_TOKEN: ${{ secrets.TT_REFRESH_TOKEN }}
           # nos horários agendados publica 1 vídeo; à mão (Run workflow) publica todos os pendentes
           LIMITE: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          # no agendado, cada horário publica numa rede; à mão, em todas
+          REDES: ${{ github.event.schedule == '0 19 * * *' && 'youtube' || github.event.schedule == '0 22 * * *' && 'instagram' || '' }}
         run: python robo/postar.py ${{ github.event.inputs.numero }}
       - name: Anotar o que foi publicado
         if: always()
