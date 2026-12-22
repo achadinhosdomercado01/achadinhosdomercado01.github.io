@@ -399,36 +399,35 @@
     "n": 9,
     "data": "2026-12-21",
     "postar_em": "2026-12-24",
-    "titulo": "Kit Teclado Mouse USB Sem Fio Preto Slim Ergonômico Plug and Play Notebook e PC para Trabalho Faculdade Estudos Home Office",
+    "titulo": "Kit Teclado e Mouse Sem Fio Bluetooth RHEAD para Tablet, Notebook, Celular e PC, Teclado Recarregável USB-C, Layout Americano (sem Ç), Mouse a Pilha AA",
     "nome_curto": "teclado e mouse",
     "categoria": "Eletrônicos",
-    "preco": 59.99,
-    "preco_antigo": 99.99,
-    "avaliacao": "4.6 · +10mil vendidos",
+    "preco": 48.99,
+    "preco_antigo": 78.99,
+    "avaliacao": "4.5 · +5mil vendidos",
     "vantagens": [
-      "Sem fio",
-      "Plug and play",
-      "Teclado slim"
+      "Bluetooth",
+      "Recarrega por USB-C",
+      "Compacto"
     ],
-    "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_823952-MLA116186895920_092026-V.webp",
-    "link": "https://meli.la/2kzP9DK",
+    "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_749017-MLA121979705978_122026-V.webp",
+    "link": "https://meli.la/1W46eUN",
     "historia": {
-      "titulo": "Fio enrolado na mesa toda?! 😩 Resolvi com R$ 59",
+      "titulo": "Cansou de digitar na tela do tablet? R$ 48",
       "gancho": {
-        "fala": "Fio enrolado na mesa toda?!",
-        "texto": "FIO PRA TODO LADO?!",
+        "fala": "Cansou de digitar na tela do tablet?",
+        "texto": "DIGITAR NA TELA?!",
         "emojis": [
           "😩",
-          "🔌"
+          "📱"
         ]
       },
       "problema": {
-        "fala": "Teclado de notebook apertado e o fio do mouse sempre prendendo.",
-        "texto": "FIO PRENDENDO!",
+        "fala": "Escrever um texto grande tocando na tela demora demais.",
+        "texto": "DEMORA DEMAIS!",
         "emojis": [
           "😤",
-          "💻",
-          "🖱️"
+          "📱"
         ]
       },
       "virada": {
@@ -440,8 +439,8 @@
         ]
       },
       "produto": {
-        "fala": "Um kit de teclado e mouse sem fio, é só ligar e usar.",
-        "texto": "TECLADO E MOUSE SEM FIO",
+        "fala": "Um kit de teclado e mouse sem fio, que conecta por Bluetooth.",
+        "texto": "TECLADO E MOUSE BLUETOOTH",
         "emojis": [
           "😍"
         ]
