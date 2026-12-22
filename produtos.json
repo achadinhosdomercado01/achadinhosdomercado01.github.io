@@ -15,7 +15,8 @@
     ],
     "imagem": "imgs/1.jpg",
     "link": "https://meli.la/1oYtPYu",
-    "conferido": "2026-12-21"
+    "conferido": "2026-12-21",
+    "postar_em": "2026-12-20"
   },
   {
     "n": 2,
@@ -68,7 +69,8 @@
         ]
       }
     },
-    "conferido": "2026-12-21"
+    "conferido": "2026-12-21",
+    "postar_em": "2026-12-21"
   },
   {
     "n": 3,
@@ -121,11 +123,13 @@
         ]
       }
     },
-    "conferido": "2026-12-21"
+    "conferido": "2026-12-21",
+    "postar_em": "2026-12-21"
   },
   {
     "n": 4,
     "data": "2026-12-21",
+    "postar_em": "2026-12-22",
     "titulo": "Cascata Estrela Led Decoração 8 Funções Pisca Conector M/f Branco Quente Bivolt",
     "nome_curto": "cascata de estrelas",
     "categoria": "Casa",
@@ -179,6 +183,7 @@
   {
     "n": 5,
     "data": "2026-12-21",
+    "postar_em": "2026-12-22",
     "titulo": "Escavadeira Controle Remoto E Caminhão Basculante 2 Em 1 Amarelo",
     "nome_curto": "escavadeira",
     "categoria": "Brinquedos e Jogos",
@@ -232,6 +237,7 @@
   {
     "n": 6,
     "data": "2026-12-21",
+    "postar_em": "2026-12-23",
     "titulo": "Body Splash Barbour’s Beauty Very Sexy Feminino 200ml Floral Gourmand",
     "nome_curto": "body splash",
     "categoria": "Beleza",
@@ -285,6 +291,7 @@
   {
     "n": 7,
     "data": "2026-12-21",
+    "postar_em": "2026-12-23",
     "titulo": "Capa Protetora Impermeável Para Colchão Solteiro Antialérgico Antiácaro Macio E Resistente Não Esquenta 1,88x88x14cm Cor Azul",
     "nome_curto": "capa de colchão",
     "categoria": "Casa",
@@ -338,6 +345,7 @@
   {
     "n": 8,
     "data": "2026-12-21",
+    "postar_em": "2026-12-24",
     "titulo": "Relógio Unissex Casio Digital Esportivo A158wa-1df Prata Retrô Vintage Pulseira em Aço Inoxidável",
     "nome_curto": "relógio casio",
     "categoria": "Relógios",
@@ -391,6 +399,7 @@
   {
     "n": 9,
     "data": "2026-12-21",
+    "postar_em": "2026-12-24",
     "titulo": "Kit Teclado Mouse USB Sem Fio Preto Slim Ergonômico Plug and Play Notebook e PC para Trabalho Faculdade Estudos Home Office",
     "nome_curto": "teclado e mouse",
     "categoria": "Eletrônicos",
@@ -444,6 +453,7 @@
   {
     "n": 10,
     "data": "2026-12-21",
+    "postar_em": "2026-12-25",
     "titulo": "Fita LED Neon Flexível 3528 120Led VLX 5 metros Mangueira Corte 2,5cm Cor da Luz Branco Quente IP65 3000k Alto Brilho",
     "nome_curto": "fita led neon",
     "categoria": "Casa",
@@ -497,6 +507,7 @@
   {
     "n": 11,
     "data": "2026-12-21",
+    "postar_em": "2026-12-25",
     "titulo": "Kit 4 Short Praia Masculino Bermuda Tactel Verão Academia",
     "nome_curto": "shorts de praia",
     "categoria": "Moda",
@@ -550,6 +561,7 @@
   {
     "n": 12,
     "data": "2026-12-21",
+    "postar_em": "2026-12-26",
     "titulo": "Relógio Inteligente Smartwatch Alexa Chamadas NOVANTE Masculino Feminino Esportivo IP68 Bluetooth Tela Hd 1.83 Monitor Cardíaco Sono",
     "nome_curto": "smartwatch",
     "categoria": "Eletrônicos",
@@ -603,6 +615,7 @@
   {
     "n": 13,
     "data": "2026-12-21",
+    "postar_em": "2026-12-26",
     "titulo": "Mesa De Canto Pé Palito 2 Mesas Tripe Redonda Fosca Cor Branco",
     "nome_curto": "mesa de canto",
     "categoria": "Casa",
@@ -656,6 +669,7 @@
   {
     "n": 14,
     "data": "2026-12-21",
+    "postar_em": "2026-12-27",
     "titulo": "Aparelho De Pressão Digital Automático De Pulso Gp400 G-tech Branco",
     "nome_curto": "medidor de pressão",
     "categoria": "Saúde",
@@ -709,6 +723,7 @@
   {
     "n": 15,
     "data": "2026-12-21",
+    "postar_em": "2026-12-27",
     "titulo": "Blusa Tule Camiseta Feminina Academia Fitness",
     "nome_curto": "blusa de tule",
     "categoria": "Moda",
