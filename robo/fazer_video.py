@@ -473,6 +473,12 @@ def legenda_post(p):
             f"===== YOUTUBE (Shorts) =====\n"
             f"TÍTULO:\n{gancho} #shorts\n\n"
             f"DESCRIÇÃO:\n{p['titulo']}\n{cta}\nTodos os achados: {SITE}\n"
+            f"#achadinhos #mercadolivre #ofertas #{tag}\n\n"
+            # No Facebook o link na legenda é clicável, então vai o link de afiliado direto.
+            f"===== FACEBOOK (Reels) =====\n"
+            f"{gancho} {p['titulo']}\n"
+            f"🛒 Compre aqui: {p['link']}\n"
+            f"Todos os achados: {SITE}\n"
             f"#achadinhos #mercadolivre #ofertas #{tag}\n")
 
 def abrir_imagem(src):
