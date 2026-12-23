@@ -467,6 +467,7 @@ def legenda_post(p):
     cta = (f"👉 Comenta EU QUERO que eu te mando o link! (nº {X['n']})" if CHAMADA == "eu_quero"
            else f"👉 Link na bio, procure o nº {X['n']}!")
     gancho = X["titulo_yt"] or f"{X['gancho'].capitalize()} 😱 Resolvi com R$ {int(X['preco'])}!"
+    if p.get("estilo") == "realista": tag += " #publi"
     return (f"===== INSTAGRAM (Reels) =====\n"
             f"{gancho} {p['titulo']}\n{cta}\n"
             f"#achadinhos #achadinhosdomercadolivre #mercadolivre #promoção #ofertas #{tag}\n\n"
@@ -503,6 +504,12 @@ def main():
                     fazer_capa(p, abrir_imagem(p["imagem"]), capa); print("capa feita:", capa)
                 except Exception as e:
                     print("capa: erro", e)
+            continue
+        if p.get("estilo") == "realista":  # vídeo feito fora daqui (robo/realista) e só entra depois do ok do dono
+            if not p.get("pausado") and not os.path.exists(out):
+                fazer_capa(p, abrir_imagem(p["imagem"]), capa)
+                open(os.path.join(RAIZ, "videos", f"{p['n']}-legenda.txt"), "w", encoding="utf-8").write(legenda_post(p))
+                print("realista, esperando o vídeo aprovado:", p["n"])
             continue
         print("fazendo vídeo do produto", p["n"], p["titulo"])
         foto = abrir_imagem(p["imagem"])
