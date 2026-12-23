@@ -22,6 +22,7 @@ São sempre 6 falas, 5 textos e 6 cenas. A fala 6 é o preço por extenso; "Come
 - `aviso`: troca o selo do alto. Saúde: `"Imagens ilustrativas · #publi · não substitui consulta médica"`.
 
 ## Regras do roteiro
+- Antes de escrever os roteiros, leia `aprendizados.md` nesta pasta: siga "Usar agora" e aplique o que está "Em teste nesta semana" só nos números indicados. As regras deste arquivo valem mais.
 - 0 a 3 s: dor ou pergunta do dia a dia, com uma cena que mostre isso. Depois 1 ou 2 benefícios que dá para VER, depois o preço. Ganchos bem diferentes entre si. Falas curtas (até 7 palavras); vídeo entre 12 e 16 s.
 - Só diga o que está no anúncio. Nada de promessa de saúde, de "o melhor" ou de prazo.
 - Texto na tela: até uns 24 caracteres por linha (o programa para se não couber).
