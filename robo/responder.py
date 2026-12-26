@@ -99,6 +99,9 @@ def main():
         prod = produtos.get(n)
         if not media or not prod or not prod.get("link"):
             continue
+        if not str(media).isdigit():  # "agendado": o Reel ainda não saiu ou o postar.py ainda não achou o id dele
+            print(f"nº {n}: ainda sem o id do Reel, pulando.")
+            continue
         try:
             lista = list(comentarios(media))
         except Exception as e:

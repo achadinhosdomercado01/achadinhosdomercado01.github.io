@@ -297,6 +297,30 @@ def postar_tiktok(n, leg, token):
 
 
 # ---------- Story dos Reels agendados no Meta Business Suite ----------
+def achar_reel(n, postados, publicados):
+    """Acha o Reel agendado do nº n: pelo "(nº X)" da legenda ou, se o Reel saiu SEM legenda,
+    pelo dia e horário marcados (no dia, o nº menor sai no 1º horário e o maior no 2º)."""
+    m = next((x for x in publicados if f"(nº {n})" in (x.get("caption") or "")), None)
+    if m:
+        return m
+    dia = postados[n].get("instagram_em")
+    do_dia = sorted((k for k, r in postados.items() if dia and r.get("instagram_em") == dia), key=int)
+    hs = horas("IG_HORAS") or ["12:00", "19:00"]
+    if len(do_dia) != len(hs):
+        return None  # sem certeza de qual é: melhor não adivinhar
+    hora = hs[do_dia.index(n)]
+    usados = {str(r.get("instagram")) for r in postados.values()}
+    certos = []
+    for x in publicados:
+        if (x.get("caption") or "").strip() or str(x["id"]) in usados or x.get("media_product_type") != "REELS":
+            continue
+        quando = datetime.datetime.strptime(x["timestamp"], "%Y-%m-%dT%H:%M:%S%z").astimezone(BRASILIA)
+        alvo = quando.replace(hour=int(hora[:2]), minute=int(hora[3:]), second=0)
+        if quando.strftime("%Y-%m-%d") == dia and abs((quando - alvo).total_seconds()) <= 45 * 60:
+            certos.append(x)
+    return certos[0] if len(certos) == 1 else None
+
+
 def stories_dos_agendados(postados):
     """Reels agendados à mão (instagram = "agendado") não ganham Story sozinhos.
     Quando o Reel aparece publicado no perfil, posta o mesmo vídeo no Story."""
@@ -313,10 +337,16 @@ def stories_dos_agendados(postados):
         publicados = json.loads(r).get("data", [])
         achados = 0
         for n in list(faltam):
-            m = next((x for x in publicados if f"(nº {n})" in (x.get("caption") or "")), None)
+            m = achar_reel(n, postados, publicados)
             if not m:
                 continue
             reg = postados[n]; reg["instagram"] = m["id"]; achados += 1
+            if not (m.get("caption") or "").strip():
+                print(f"nº {n}: ATENÇÃO, o Reel saiu SEM LEGENDA; coloque a legenda no Instagram")
+            if reg.get("instagram_em") != hoje():  # vídeo antigo: guarda o id, mas não enche o Story de coisa velha
+                print(f"nº {n}: Reel antigo encontrado (id {m['id']}), sem Story")
+                salvar_postados(postados); faltam.remove(n)
+                continue
             print(f"nº {n}: Reel agendado já saiu (id {m['id']}); postando o Story...")
             try:
                 reg["instagram_story"] = postar_instagram(int(n), ler_legenda(int(n)), "STORIES")
