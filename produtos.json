@@ -825,7 +825,7 @@
         ]
       }
     },
-    "conferido": "2026-12-27"
+    "conferido": "2026-12-28"
   },
   {
     "n": 17,
@@ -880,7 +880,7 @@
         ]
       }
     },
-    "conferido": "2026-12-27"
+    "conferido": "2026-12-28"
   },
   {
     "n": 18,
@@ -935,12 +935,14 @@
         ]
       }
     },
-    "conferido": "2026-12-27"
+    "conferido": "2026-12-28",
+    "pausado": true,
+    "esgotado": true
   },
   {
     "n": 19,
     "data": "2026-12-27",
-    "postar_em": "2026-12-31",
+    "postar_em": "2026-12-30",
     "estilo": "realista",
     "titulo": "Termômetro Culinário Digital Electro Tp300 Espeto Inox Branca 300°C",
     "nome_curto": "termômetro culinário",
@@ -990,12 +992,12 @@
         ]
       }
     },
-    "conferido": "2026-12-27"
+    "conferido": "2026-12-28"
   },
   {
     "n": 20,
     "data": "2026-12-27",
-    "postar_em": "2027-01-01",
+    "postar_em": "2026-12-31",
     "estilo": "realista",
     "titulo": "Kit Lanterna Tática LED Recarregável com Zoom e Mini Lanterna Chaveiro COB",
     "nome_curto": "kit lanterna",
@@ -1045,12 +1047,12 @@
         ]
       }
     },
-    "conferido": "2026-12-27"
+    "conferido": "2026-12-28"
   },
   {
     "n": 21,
     "data": "2026-12-27",
-    "postar_em": "2027-01-02",
+    "postar_em": "2027-01-01",
     "estilo": "realista",
     "titulo": "Jogo Banco Imobiliário Mundo Estrela",
     "nome_curto": "banco imobiliário",
@@ -1100,12 +1102,12 @@
         ]
       }
     },
-    "conferido": "2026-12-27"
+    "conferido": "2026-12-28"
   },
   {
     "n": 22,
     "data": "2026-12-27",
-    "postar_em": "2027-01-03",
+    "postar_em": "2027-01-02",
     "estilo": "realista",
     "titulo": "Mochila Tática Impermeável Militar Reforçada Grande 50 Litros Masculina Feminina Anne Preto",
     "nome_curto": "mochila grande",
@@ -1155,12 +1157,12 @@
         ]
       }
     },
-    "conferido": "2026-12-27"
+    "conferido": "2026-12-28"
   },
   {
     "n": 23,
     "data": "2026-12-27",
-    "postar_em": "2027-01-04",
+    "postar_em": "2027-01-03",
     "estilo": "realista",
     "titulo": "Kit 6 Capa Cadeira Jantar Malha Spandex Lisa E Estampada",
     "nome_curto": "capas de cadeira",
@@ -1210,12 +1212,12 @@
         ]
       }
     },
-    "conferido": "2026-12-27"
+    "conferido": "2026-12-28"
   },
   {
     "n": 24,
     "data": "2026-12-27",
-    "postar_em": "2027-01-05",
+    "postar_em": "2027-01-04",
     "estilo": "realista",
     "titulo": "Corda de Pular Speed Rope 3M Profissional Academia Fit com Rolamento Duplo Cabo de Aço e Pegadores Emborrachados Ajustável",
     "nome_curto": "corda de pular",
@@ -1270,7 +1272,7 @@
   {
     "n": 25,
     "data": "2026-12-27",
-    "postar_em": "2027-01-06",
+    "postar_em": "2027-01-05",
     "estilo": "realista",
     "titulo": "Mascara De Dormir Tapa Olho 3d Blackout Super Confortável Preto",
     "nome_curto": "máscara de dormir",
@@ -1325,7 +1327,7 @@
   {
     "n": 26,
     "data": "2026-12-27",
-    "postar_em": "2027-01-07",
+    "postar_em": "2027-01-06",
     "estilo": "realista",
     "titulo": "Pista Carrinho Dinossauro Looping Radical Luz Som 217 Peças",
     "nome_curto": "pista de dinossauro",
@@ -1380,7 +1382,7 @@
   {
     "n": 27,
     "data": "2026-12-27",
-    "postar_em": "2027-01-08",
+    "postar_em": "2027-01-07",
     "estilo": "realista",
     "titulo": "Chaleira Elétrica Pratic Mondial 1200W CE-06",
     "nome_curto": "chaleira elétrica",
@@ -1435,7 +1437,7 @@
   {
     "n": 28,
     "data": "2026-12-27",
-    "postar_em": "2027-01-09",
+    "postar_em": "2027-01-08",
     "estilo": "realista",
     "titulo": "Mini Impressora Portátil Sem Fio Com 10 Rolo Adesivos Bl",
     "nome_curto": "mini impressora",
@@ -1490,7 +1492,7 @@
   {
     "n": 29,
     "data": "2026-12-27",
-    "postar_em": "2027-01-10",
+    "postar_em": "2027-01-09",
     "estilo": "realista",
     "titulo": "Relógio Casio Masculino G-shock Digital Preto Dw-5600bb-1dr",
     "nome_curto": "relógio G-Shock",

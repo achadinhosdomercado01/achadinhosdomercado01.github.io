@@ -106,9 +106,12 @@ def horario(hora, folga_min=10):
     return datetime.datetime.now(BRASILIA).replace(hour=h, minute=m, second=0, microsecond=0)
 
 
-def horario_youtube(hora):
+def horario_youtube(hora, dia=None):
     """Se a hora (Brasília) ainda está a mais de 10 min, devolve em UTC no formato do YouTube; senão None (publica já)."""
     alvo = horario(hora)
+    if alvo and dia:  # dia = "AAAA-MM-DD" (agendar a semana); sem dia, vale hoje
+        a, m, d = (int(x) for x in dia.split("-"))
+        alvo = alvo.replace(year=a, month=m, day=d)
     if not alvo or alvo - datetime.datetime.now(BRASILIA) < datetime.timedelta(minutes=10):
         return None
     return alvo.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -118,10 +121,10 @@ def horas(var):
     return [h.strip() for h in (os.environ.get(var) or "").split(",") if h.strip()]
 
 
-def postar_youtube(n, leg, token, hora=None):
+def postar_youtube(n, leg, token, hora=None, dia=None):
     caminho = os.path.join(VIDEOS, f"{n}.mp4")
     tamanho = os.path.getsize(caminho)
-    quando = horario_youtube(hora)
+    quando = horario_youtube(hora, dia)
     status = {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
     if quando:  # sobe agora como privado e o próprio YouTube deixa público no horário
         status.update(privacyStatus="private", publishAt=quando)
@@ -362,7 +365,36 @@ def stories_dos_agendados(postados):
 
 
 # ---------- principal ----------
+def agendar_semana_youtube():
+    """SEMANA=1: agenda no YouTube, cada um às 12:00 do seu "postar_em", os vídeos dos próximos 7 dias que ainda não subiram."""
+    postados, token, falhas = carregar_postados(), None, 0
+    with open(os.path.join(RAIZ, "produtos.json"), encoding="utf-8") as f:
+        produtos = json.load(f)
+    hora = (horas("YT_HORAS") or ["12:00"])[0]
+    fim = (datetime.datetime.now(BRASILIA) + datetime.timedelta(days=6)).strftime("%Y-%m-%d")
+    for p in sorted(produtos, key=lambda x: x["n"]):
+        n, dia = p["n"], p.get("postar_em") or ""
+        if p.get("pausado") or not hoje() <= dia <= fim or "youtube" in postados.get(str(n), {}):
+            continue
+        if not all(os.path.exists(os.path.join(VIDEOS, f"{n}{x}")) for x in (".mp4", "-legenda.txt")):
+            print(f"nº {n}: sem vídeo ou legenda, pulando."); continue
+        if not horario_youtube(hora, dia):
+            print(f"nº {n}: já passou das {hora} de {dia}, pulando."); continue
+        try:
+            token = token or youtube_token()
+            vid = postar_youtube(n, ler_legenda(n), token, hora, dia)
+            postados.setdefault(str(n), {}).update(youtube=vid, youtube_em=dia, youtube_hora=hora)
+            salvar_postados(postados)
+            print(f"nº {n}: YouTube agendado para {dia} {hora} -> https://youtube.com/shorts/{vid}")
+        except Exception as e:
+            falhas += 1; print(f"nº {n}: YouTube FALHOU: {e}")
+    if falhas:
+        raise SystemExit(f"{falhas} agendamento(s) falharam")
+
+
 def main():
+    if os.environ.get("SEMANA") == "1":
+        return agendar_semana_youtube()
     so = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].strip() else None
     tem_yt = all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
     tem_ig = all(os.environ.get(k) for k in ("IG_USER_ID", "IG_ACCESS_TOKEN"))

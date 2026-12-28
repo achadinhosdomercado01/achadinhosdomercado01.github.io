@@ -19,7 +19,10 @@ on:
         description: "Só estas redes (youtube, instagram); vazio = todas"
         required: false
       limite:
-        description: "Quantos vídeos nesta rodada, respeitando a cota do dia (2 por rede); vazio = todos os pendentes, sem cota"
+        description: "Quantos vídeos nesta rodada, respeitando a cota do dia (1 por rede); vazio = todos os pendentes, sem cota"
+        required: false
+      semana:
+        description: "1 = agenda no YouTube os vídeos dos próximos 7 dias, cada um às 12:00 do seu dia"
         required: false
 
 permissions:
@@ -58,6 +61,7 @@ jobs:
           LIMITE: ${{ github.event.schedule == '0 10 * * *' && '1' || github.event_name == 'schedule' && '1' || github.event.inputs.limite || '0' }}
           # cota do dia: no máximo 1 por rede, às 12:00
           POR_DIA: ${{ (github.event_name == 'schedule' || github.event.inputs.limite != '') && '1' || '0' }}
+          SEMANA: ${{ github.event.inputs.semana || '' }}
           YT_HORAS: "12:00"
           IG_HORAS: "12:00"
           # no agendado, cada horário publica numa rede; à mão, nas escolhidas (ou em todas)
