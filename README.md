@@ -2,7 +2,7 @@
 
 Página de links da bio + robô que faz vídeos de achadinhos (afiliados Mercado Livre).
 
-- **Site:** https://achadinhosdomercado01.github.io/ (lê `produtos.json`; o produto só aparece depois que o vídeo dele foi ao ar, conforme `videos/postados.json`; `"liberado": true` ou `false` no produto manda mais que a regra; o de número mais alto entre os que aparecem vira o "Achado do dia").
+- **Site:** https://achadinhosdomercado01.github.io/ (lê `produtos.json`; o produto só aparece quando o vídeo dele está público de verdade (`no_ar` ou número do Reel em `videos/postados.json`, anotado por `robo/conferir_no_ar.py`); agendado não vale; `"liberado": true` ou `false` no produto manda mais que a regra; o de número mais alto entre os que aparecem vira o "Achado do dia").
 - **Produtos:** `produtos.json` — cada item tem número, título, preço, foto e link de afiliado.
 - **Vídeos:** toda vez que `produtos.json` muda, o GitHub Actions roda `robo/fazer_video.py` e salva `videos/<n>.mp4` e `videos/<n>-legenda.txt` para cada produto novo.
 - **Rotina diária:** veja `ROTINA.md` (texto para o Claude do Chrome).

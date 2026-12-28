@@ -8,6 +8,7 @@ on:
   schedule:
     - cron: "0 10 * * *"   # 07:00 em Brasília -> YouTube (1 vídeo, agendado para 12:00)
     - cron: "0 15 * * *"   # 12:00 em Brasília -> Instagram (reserva)
+    - cron: "20 15 * * *"  # 12:20 em Brasília -> confere se o vídeo do dia está no ar (e Instagram, se ainda faltar)
     - cron: "0 22 * * *"   # 19:00 em Brasília -> Instagram (só se o das 12:00 não saiu)
   # ou à mão: Actions -> "Publicar vídeos..." -> Run workflow
   workflow_dispatch:
@@ -67,6 +68,9 @@ jobs:
           # no agendado, cada horário publica numa rede; à mão, nas escolhidas (ou em todas)
           REDES: ${{ github.event.schedule == '0 10 * * *' && 'youtube' || github.event_name == 'schedule' && 'instagram' || github.event.inputs.redes || '' }}
         run: python robo/postar.py ${{ github.event.inputs.numero }}
+      - name: Conferir o que está no ar (libera o produto no site)
+        if: always()
+        run: python robo/conferir_no_ar.py
       - name: Anotar o que foi publicado
         if: always()
         run: |
