@@ -113,8 +113,14 @@ const draw=()=>{
  $("list").innerHTML=r.map(x=>`<li><div class="pic"><span class="n">nº ${esc(x.n)}</span>${pct(x)?`<span class="off">-${pct(x)}%</span>`:""}<img src="${esc(x.imagem)}" alt="" loading="lazy"></div><h2>${esc(x.titulo)}</h2>${price(x)}${meta(x)}<div class="sp"></div><a class="buy" href="${esc(x.link)}" target="_blank" rel="noopener sponsored">Comprar</a></li>`).join("");
  $("none").hidden=r.length>0;
 };
-fetch("produtos.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
- P=d.filter(x=>!x.esgotado).sort((a,b)=>b.n-a.n);const D=P[0];
+// Produto só aparece depois que o vídeo dele foi ao ar (videos/postados.json, horário de Brasília).
+// "liberado": true ou false no produtos.json manda mais que a regra.
+const hojeBR=()=>new Date(Date.now()-108e5).toISOString().slice(0,10);
+const noAr=r=>!!r&&(/^\d+$/.test(r.instagram||"")||!!r.youtube&&(!r.youtube_em||Date.parse(`${r.youtube_em}T${r.youtube_hora||"00:00"}:00-03:00`)<=Date.now()));
+const liberado=(x,post)=>typeof x.liberado==="boolean"?x.liberado:post?noAr(post[x.n]):!x.postar_em||x.postar_em<hojeBR();
+const ler=u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
+Promise.all([ler("produtos.json"),ler("videos/postados.json").catch(()=>null)]).then(([d,post])=>{
+ P=d.filter(x=>!x.esgotado&&liberado(x,post)).sort((a,b)=>b.n-a.n);const D=P[0];
  if(D)$("day").innerHTML=`<div class="ph"><span class="tag">⭐ Achado do dia · nº ${esc(D.n)}</span>${pct(D)?`<span class="burst"><span>-${pct(D)}%<small>OFF</small></span></span>`:""}<img src="${esc(D.imagem)}" alt="${esc(D.titulo)}"></div><h2>${esc(D.titulo)}</h2>${price(D,true)}${meta(D)}<a class="buy wide" href="${esc(D.link)}" target="_blank" rel="noopener sponsored">Comprar agora →</a>`;
  chips();draw();
 }).catch(()=>{$("day").innerHTML='<p class="empty">Não foi possível carregar os produtos. Tente de novo.</p>'});

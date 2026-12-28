@@ -2,7 +2,7 @@
 
 Página de links da bio + robô que faz vídeos de achadinhos (afiliados Mercado Livre).
 
-- **Site:** https://achadinhosdomercado01.github.io/ (lê `produtos.json`; o produto de número mais alto vira o "Produto do dia").
+- **Site:** https://achadinhosdomercado01.github.io/ (lê `produtos.json`; o produto só aparece depois que o vídeo dele foi ao ar, conforme `videos/postados.json`; `"liberado": true` ou `false` no produto manda mais que a regra; o de número mais alto entre os que aparecem vira o "Achado do dia").
 - **Produtos:** `produtos.json` — cada item tem número, título, preço, foto e link de afiliado.
 - **Vídeos:** toda vez que `produtos.json` muda, o GitHub Actions roda `robo/fazer_video.py` e salva `videos/<n>.mp4` e `videos/<n>-legenda.txt` para cada produto novo.
 - **Rotina diária:** veja `ROTINA.md` (texto para o Claude do Chrome).
@@ -11,7 +11,7 @@ Página de links da bio + robô que faz vídeos de achadinhos (afiliados Mercado
 Settings → Pages → Source: "Deploy from a branch" → Branch: `main` / `(root)` → Save.
 
 ## Publicação automática (YouTube Shorts + Instagram Reels + TikTok)
-O fluxo **"Publicar vídeos no YouTube, Instagram e TikTok"** (`robo/postar.py`) publica sozinho **1 vídeo por dia: às 16:00 no YouTube e às 19:00 no Instagram (Brasília)**, na ordem dos números (se tiver vários prontos, sai um por dia). Publica como **público**, usando as legendas de `videos/<n>-legenda.txt`. O que já foi publicado fica em `videos/postados.json` (nunca posta duas vezes). Para publicar na hora: Actions → "Publicar vídeos…" → Run workflow (publica todos os pendentes, ou só o número que você digitar). Para mudar os horários, edite as linhas `cron` em `.github/workflows/publicar.yml` (estão em UTC: horário de Brasília + 3).
+O fluxo **"Publicar vídeos no YouTube, Instagram e TikTok"** (`robo/postar.py`) publica sozinho **1 vídeo por dia, às 12:00 (Brasília), no YouTube e no Instagram**, na ordem dos números (se tiver vários prontos, sai um por dia). Publica como **público**, usando as legendas de `videos/<n>-legenda.txt`. O que já foi publicado fica em `videos/postados.json` (nunca posta duas vezes). Para publicar na hora: Actions → "Publicar vídeos…" → Run workflow (publica todos os pendentes, ou só o número que você digitar). Para mudar os horários, edite as linhas `cron` em `.github/workflows/publicar.yml` (estão em UTC: horário de Brasília + 3).
 
 Sem as chaves abaixo, a rede é simplesmente pulada. Salve cada uma em **Settings → Secrets and variables → Actions → New repository secret**.
 
@@ -48,10 +48,10 @@ No TikTok e no YouTube a resposta continua sendo à mão.
 - Quando o Reel sai no Instagram, o robô posta o mesmo vídeo nos **Stories** (fica em `instagram_story` no `videos/postados.json`). Se o Story falhar, o Reel continua valendo.
 - Toda manhã a tarefa do produto do dia confere no Mercado Livre o preço dos vídeos que ainda vão sair. Se o preço mudou e o vídeo ainda não saiu em nenhuma rede, ela atualiza o preço e o vídeo é refeito. Se ficou caro demais ou acabou, ela marca `"pausado": true` no `produtos.json` e o robô pula esse número (e `"esgotado": true` esconde do site).
 
-## Horários agendados (2 vídeos por dia, sem atraso do GitHub)
+## Horários agendados (1 vídeo por dia, sem atraso do GitHub)
 
-- **YouTube:** às 7h o robô sobe os 2 vídeos do dia como privados, com `publishAt` para 12h e 16h; o próprio YouTube deixa públicos na hora certa.
-- **Instagram:** o Agendador de Tarefas do Windows do PC do dono ("Achadinhos - Instagram 19h", com horários 12h e 19h; script em `%USERPROFILE%\Achadinhos\disparar-instagram.ps1`) roda `gh workflow run publicar.yml -f redes=instagram -f limite=1`. Os horários de 12h e 19h do próprio GitHub ficam de reserva.
-- **TikTok:** a tarefa do Claude das 10h agenda os 2 vídeos do dia no TikTok Studio para 12h e 20h.
-- **Cota:** nos horários agendados (e com `limite`) saem no máximo 2 vídeos por dia em cada rede, cada um no seu horário (`youtube_em`, `youtube_hora`, `instagram_em`, `tiktok_em` em `videos/postados.json`).
+- **YouTube:** às 7h o robô sobe o vídeo do dia como privado, com `publishAt` para 12h; o próprio YouTube deixa público na hora certa.
+- **Instagram:** o Agendador de Tarefas do Windows do PC do dono ("Achadinhos - Instagram 19h", com horários 12h e 19h; script em `%USERPROFILE%\Achadinhos\disparar-instagram.ps1`) roda `gh workflow run publicar.yml -f redes=instagram -f limite=1`. Os horários de 12h e 19h do próprio GitHub ficam de reserva; o das 19h só posta se o das 12h não saiu.
+- **TikTok:** a tarefa do Claude das 10h agenda o vídeo do dia no TikTok Studio para 12h.
+- **Cota:** nos horários agendados (e com `limite`) saem no máximo 1 vídeo por dia em cada rede (`youtube_em`, `youtube_hora`, `instagram_em`, `tiktok_em` em `videos/postados.json`).
 - **Produtos:** a tarefa das 5h mantém 4 produtos na fila (até 3 novos por dia).
