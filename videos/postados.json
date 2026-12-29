@@ -113,6 +113,13 @@
     "youtube_em": "2027-01-01",
     "youtube_hora": "12:00"
   },
+  "23": {
+    "tiktok": "agendado",
+    "tiktok_em": "2027-01-02",
+    "youtube": "DZhWNR3o6VQ",
+    "youtube_em": "2027-01-02",
+    "youtube_hora": "12:00"
+  },
   "3": {
     "instagram": "18136152157889785",
     "instagram_em": "2026-12-21",
@@ -190,9 +197,5 @@
     "youtube": "BU28thG6eHc",
     "youtube_em": "2026-12-24",
     "youtube_hora": "16:00"
-  },
-  "23": {
-    "tiktok": "agendado",
-    "tiktok_em": "2027-01-02"
   }
 }
