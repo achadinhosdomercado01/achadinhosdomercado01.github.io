@@ -437,6 +437,11 @@ def main():
                                                         encoding="utf-8")) if p.get("pausado")}
     except Exception:
         pausados = set()
+    if not so:  # vídeo com "postar_em" no futuro espera o dia dele (sem isso, o número menor passaria na frente)
+        futuros = {str(p["n"]) for p in json.load(open(os.path.join(os.path.dirname(VIDEOS), "produtos.json"),
+                                                       encoding="utf-8")) if (p.get("postar_em") or "") > hoje()}
+        if futuros: print("Ainda não é o dia:", ", ".join(f"nº {x}" for x in numeros if str(x) in futuros) or "nenhum na fila")
+        numeros = [x for x in numeros if str(x) not in futuros]
 
     limite = int(os.environ.get("LIMITE") or 0)  # 0 = sem limite
     feitos = 0
