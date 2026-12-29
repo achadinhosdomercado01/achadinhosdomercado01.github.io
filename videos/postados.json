@@ -74,6 +74,13 @@
     "youtube_em": "2026-12-27",
     "youtube_hora": "16:00"
   },
+  "16": {
+    "tiktok": "agendado",
+    "tiktok_em": "2027-01-03",
+    "youtube": "bPRUSJewsII",
+    "youtube_em": "2027-01-03",
+    "youtube_hora": "12:00"
+  },
   "17": {
     "tiktok": "agendado",
     "tiktok_em": "2026-12-31",
@@ -197,9 +204,5 @@
     "youtube": "BU28thG6eHc",
     "youtube_em": "2026-12-24",
     "youtube_hora": "16:00"
-  },
-  "16": {
-    "tiktok": "agendado",
-    "tiktok_em": "2027-01-03"
   }
 }
