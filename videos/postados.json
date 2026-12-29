@@ -74,9 +74,19 @@
     "youtube_em": "2026-12-27",
     "youtube_hora": "16:00"
   },
+  "17": {
+    "tiktok": "agendado",
+    "tiktok_em": "2026-12-31",
+    "youtube": "YB9Z5LHb9cI",
+    "youtube_em": "2026-12-31",
+    "youtube_hora": "12:00"
+  },
   "19": {
     "tiktok": "agendado",
-    "tiktok_em": "2026-12-29"
+    "tiktok_em": "2026-12-29",
+    "youtube": "WsLL9yQRZGs",
+    "youtube_em": "2026-12-29",
+    "youtube_hora": "12:00"
   },
   "2": {
     "instagram": "18120073861855194",
@@ -91,7 +101,17 @@
   },
   "20": {
     "tiktok": "agendado",
-    "tiktok_em": "2026-12-30"
+    "tiktok_em": "2026-12-30",
+    "youtube": "LfDrDUpu83w",
+    "youtube_em": "2026-12-30",
+    "youtube_hora": "12:00"
+  },
+  "21": {
+    "tiktok": "agendado",
+    "tiktok_em": "2027-01-01",
+    "youtube": "nJxzsnB4cu4",
+    "youtube_em": "2027-01-01",
+    "youtube_hora": "12:00"
   },
   "3": {
     "instagram": "18136152157889785",
@@ -170,13 +190,5 @@
     "youtube": "BU28thG6eHc",
     "youtube_em": "2026-12-24",
     "youtube_hora": "16:00"
-  },
-  "17": {
-    "tiktok": "agendado",
-    "tiktok_em": "2026-12-31"
-  },
-  "21": {
-    "tiktok": "agendado",
-    "tiktok_em": "2027-01-01"
   }
 }
