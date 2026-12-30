@@ -171,9 +171,10 @@ def reais(v):
 def historia_padrao(p, X):
     """Quando o produto não tem "historia" no produtos.json: gancho de preço genérico."""
     curto = p.get("nome_curto") or "achado"
+    onde = "na Shopee" if p.get("loja") == "Shopee" else "no Mercado Livre"
     return {"gancho": {"fala": f"Para tudo! Olha esse {curto}!", "texto": "PARA TUDO!", "emojis": ["😱", "👀"]},
             "problema": {"fala": "Todo mundo me pergunta onde eu comprei.", "texto": "ONDE VOCÊ COMPROU?!", "emojis": ["🤔", "🙋"]},
-            "virada": {"fala": "Achei no Mercado Livre!", "texto": "ACHEI NO MERCADO LIVRE", "emojis": ["🛒", "✨"]},
+            "virada": {"fala": f"Achei {onde}!", "texto": f"ACHEI {onde.upper()}", "emojis": ["🛒", "✨"]},
             "produto": {"fala": f"Olha o capricho desse {curto}!", "texto": curto.upper()}}
 
 def roteiro(p):
@@ -468,19 +469,22 @@ def legenda_post(p):
            else f"👉 Link na bio, procure o nº {X['n']}!")
     gancho = X["titulo_yt"] or f"{X['gancho'].capitalize()} 😱 Resolvi com R$ {int(X['preco'])}!"
     if p.get("estilo") == "realista": tag += " #publi"
+    shopee = p.get("loja") == "Shopee"  # sem "loja" no produtos.json = Mercado Livre
+    loja = "#shopee" if shopee else "#mercadolivre"
+    marca = "#achadinhosshopee" if shopee else "#achadinhosdomercadolivre"
     return (f"===== INSTAGRAM (Reels) =====\n"
             f"{gancho} {p['titulo']}\n{cta}\n"
-            f"#achadinhos #achadinhosdomercadolivre #mercadolivre #promoção #ofertas #{tag}\n\n"
+            f"#achadinhos {marca} {loja} #promoção #ofertas #{tag}\n\n"
             f"===== YOUTUBE (Shorts) =====\n"
             f"TÍTULO:\n{gancho} #shorts\n\n"
             f"DESCRIÇÃO:\n{p['titulo']}\n{cta}\nTodos os achados: {SITE}\n"
-            f"#achadinhos #mercadolivre #ofertas #{tag}\n\n"
+            f"#achadinhos {loja} #ofertas #{tag}\n\n"
             # No Facebook o link na legenda é clicável, então vai o link de afiliado direto.
             f"===== FACEBOOK (Reels) =====\n"
             f"{gancho} {p['titulo']}\n"
             f"🛒 Compre aqui: {p['link']}\n"
             f"Todos os achados: {SITE}\n"
-            f"#achadinhos #mercadolivre #ofertas #{tag}\n")
+            f"#achadinhos {loja} #ofertas #{tag}\n")
 
 def abrir_imagem(src):
     if src.startswith("http"):

@@ -84,7 +84,7 @@ li .sp{flex:1;min-height:8px}
 <section class="how" aria-label="Como comprar">
  <div><b>1</b><strong>Viu o vídeo</strong>guarde o nº</div>
  <div><b>2</b><strong>Procure aqui</strong>pelo número</div>
- <div><b>3</b><strong>Toque em Comprar</strong>no Mercado Livre</div>
+ <div><b>3</b><strong>Toque em Comprar</strong>e vá direto à loja</div>
 </section>
 <section class="day" id="day"><p class="empty">Carregando…</p></section>
 <div class="bar">
@@ -105,12 +105,13 @@ const dm=d=>d?esc(d.split("-").reverse().slice(0,2).join("/")):"";
 let P=[],cat="Todos";
 const chips=()=>{const cats=["Todos",...new Set(P.map(x=>x.categoria).filter(Boolean))];$("chips").innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")};
 const price=(x,big)=>`<div class="pr${big?" big":""}"><span class="v">${brl(x.preco)}</span>${x.preco_antigo>x.preco?`<s>${brl(x.preco_antigo)}</s>`:""}</div>`;
-const meta=x=>`<div class="meta">${x.avaliacao?`<span>★ ${esc(x.avaliacao)}</span>`:""}${x.conferido?`<span class="ok">✓ preço de ${dm(x.conferido)}</span>`:""}</div>`;
+const loja=x=>x.loja==="Shopee"?"na Shopee":"no Mercado Livre"; // sem "loja" = Mercado Livre
+const meta=x=>`<div class="meta"><span>🛍️ ${loja(x)}</span>${x.avaliacao?`<span>★ ${esc(x.avaliacao)}</span>`:""}${x.conferido?`<span class="ok">✓ preço de ${dm(x.conferido)}</span>`:""}</div>`;
 const draw=()=>{
  const q=$("q").value.trim().toLowerCase().replace(/^(n[ºo°]?|#)\s*/,"");
  const r=P.filter(x=>(cat==="Todos"||x.categoria===cat)&&(!q||String(x.n)===q||String(x.titulo).toLowerCase().includes(q)));
  $("ttl").textContent=q?`Resultado (${r.length})`:cat==="Todos"?"Todos os achados":cat;
- $("list").innerHTML=r.map(x=>`<li><div class="pic"><span class="n">nº ${esc(x.n)}</span>${pct(x)?`<span class="off">-${pct(x)}%</span>`:""}<img src="${esc(x.imagem)}" alt="" loading="lazy"></div><h2>${esc(x.titulo)}</h2>${price(x)}${meta(x)}<div class="sp"></div><a class="buy" href="${esc(x.link)}" target="_blank" rel="noopener sponsored">Comprar</a></li>`).join("");
+ $("list").innerHTML=r.map(x=>`<li><div class="pic"><span class="n">nº ${esc(x.n)}</span>${pct(x)?`<span class="off">-${pct(x)}%</span>`:""}<img src="${esc(x.imagem)}" alt="" loading="lazy"></div><h2>${esc(x.titulo)}</h2>${price(x)}${meta(x)}<div class="sp"></div><a class="buy" href="${esc(x.link)}" target="_blank" rel="noopener sponsored" aria-label="Comprar ${loja(x)}: ${esc(x.titulo)}">Comprar</a></li>`).join("");
  $("none").hidden=r.length>0;
 };
 // Produto só aparece depois que o vídeo dele está público de verdade ("no_ar" em videos/postados.json). Agendado não vale.
@@ -120,7 +121,7 @@ const liberado=(x,post)=>typeof x.liberado==="boolean"?x.liberado:noAr(post[x.n]
 const ler=u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
 Promise.all([ler("produtos.json"),ler("videos/postados.json")]).then(([d,post])=>{
  P=d.filter(x=>!x.esgotado&&liberado(x,post)).sort((a,b)=>b.n-a.n);const D=P[0];
- if(D)$("day").innerHTML=`<div class="ph"><span class="tag">⭐ Achado do dia · nº ${esc(D.n)}</span>${pct(D)?`<span class="burst"><span>-${pct(D)}%<small>OFF</small></span></span>`:""}<img src="${esc(D.imagem)}" alt="${esc(D.titulo)}"></div><h2>${esc(D.titulo)}</h2>${price(D,true)}${meta(D)}<a class="buy wide" href="${esc(D.link)}" target="_blank" rel="noopener sponsored">Comprar agora →</a>`;
+ if(D)$("day").innerHTML=`<div class="ph"><span class="tag">⭐ Achado do dia · nº ${esc(D.n)}</span>${pct(D)?`<span class="burst"><span>-${pct(D)}%<small>OFF</small></span></span>`:""}<img src="${esc(D.imagem)}" alt="${esc(D.titulo)}"></div><h2>${esc(D.titulo)}</h2>${price(D,true)}${meta(D)}<a class="buy wide" href="${esc(D.link)}" target="_blank" rel="noopener sponsored">Comprar ${loja(D)} →</a>`;
  chips();draw();
 }).catch(()=>{$("day").innerHTML='<p class="empty">Não foi possível carregar os produtos. Tente de novo.</p>'});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;chips();draw()});

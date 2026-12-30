@@ -1106,7 +1106,7 @@
   {
     "n": 22,
     "data": "2026-12-27",
-    "postar_em": "2027-01-10",
+    "postar_em": "2027-01-14",
     "estilo": "realista",
     "titulo": "Mochila Tática Impermeável Militar Reforçada Grande 50 Litros Masculina Feminina Anne Preto",
     "nome_curto": "mochila grande",
@@ -1542,5 +1542,229 @@
       }
     },
     "conferido": "2026-12-28"
+  },
+  {
+    "n": 30,
+    "data": "2026-12-29",
+    "postar_em": "2027-01-10",
+    "estilo": "realista",
+    "loja": "Shopee",
+    "titulo": "Processador Triturador Elétrico de Alimentos Inox 2 Litros",
+    "nome_curto": "processador de alimentos",
+    "categoria": "Casa",
+    "preco": 79.0,
+    "preco_antigo": 100.0,
+    "avaliacao": "4.8 · +2mil vendidos",
+    "vantagens": [
+      "Pica e mói",
+      "Tigela de inox",
+      "Cabem 2 litros"
+    ],
+    "variacao": "2 litros, 110V ou 220V (o de 3 litros é mais caro)",
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-7r98o-mc0n6wbwej6v86",
+    "link": "https://s.shopee.com.br/1LiVC6ZYRU",
+    "historia": {
+      "titulo": "Ainda pica cebola na mão?! 😭 Achei por R$ 79,00",
+      "gancho": {
+        "fala": "Ainda pica cebola na mão?!",
+        "texto": "CEBOLA NA MÃO?!",
+        "emojis": [
+          "😭",
+          "🧅"
+        ]
+      },
+      "problema": {
+        "fala": "Corta, chora, e ainda sobra pedaço grande.",
+        "texto": "CHORANDO DE NOVO?",
+        "emojis": [
+          "😤",
+          "🔪"
+        ]
+      },
+      "virada": {
+        "fala": "Até que eu achei isso na Shopee.",
+        "texto": "ATÉ QUE EU ACHEI ISSO...",
+        "emojis": [
+          "👀",
+          "✨"
+        ]
+      },
+      "produto": {
+        "fala": "Um processador elétrico com tigela de inox.",
+        "texto": "PROCESSADOR ELÉTRICO",
+        "emojis": [
+          "😍"
+        ]
+      }
+    },
+    "conferido": "2026-12-29"
+  },
+  {
+    "n": 31,
+    "data": "2026-12-29",
+    "postar_em": "2027-01-11",
+    "estilo": "realista",
+    "loja": "Shopee",
+    "titulo": "Garrafa Térmica Inox 600 ml com Protetor de Silicone",
+    "nome_curto": "garrafa térmica",
+    "categoria": "Casa",
+    "preco": 36.99,
+    "preco_antigo": 80.0,
+    "avaliacao": "4.8 · +10mil vendidos",
+    "vantagens": [
+      "Parede dupla",
+      "Alça dobrável",
+      "Base de silicone"
+    ],
+    "variacao": "modelo HE-676, 600 ml",
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-81z1k-meoq3qtey2o17f",
+    "link": "https://s.shopee.com.br/6L7B9KJd7K",
+    "historia": {
+      "titulo": "Água quente no meio do dia?! 🥵 Achei por R$ 36,99",
+      "gancho": {
+        "fala": "Água quente no meio do dia?!",
+        "texto": "ÁGUA QUENTE?!",
+        "emojis": [
+          "🥵",
+          "💧"
+        ]
+      },
+      "problema": {
+        "fala": "Você enche gelada, e na hora de beber já esquentou.",
+        "texto": "JÁ ESQUENTOU?",
+        "emojis": [
+          "😤",
+          "☀️"
+        ]
+      },
+      "virada": {
+        "fala": "Até que eu achei isso na Shopee.",
+        "texto": "ATÉ QUE EU ACHEI ISSO...",
+        "emojis": [
+          "👀",
+          "✨"
+        ]
+      },
+      "produto": {
+        "fala": "Uma garrafa térmica de inox, de seiscentos ml.",
+        "texto": "GARRAFA TÉRMICA",
+        "emojis": [
+          "😍"
+        ]
+      }
+    },
+    "conferido": "2026-12-29"
+  },
+  {
+    "n": 32,
+    "data": "2026-12-29",
+    "postar_em": "2027-01-12",
+    "estilo": "realista",
+    "loja": "Shopee",
+    "titulo": "Jogo de Chave Catraca e Soquetes 46 Peças com Maleta",
+    "nome_curto": "jogo de ferramentas",
+    "categoria": "Ferramentas",
+    "preco": 32.99,
+    "preco_antigo": 99.8,
+    "avaliacao": "4.8 · +400mil vendidos",
+    "vantagens": [
+      "Catraca reversível",
+      "13 soquetes",
+      "Vem na maleta"
+    ],
+    "variacao": "46 peças (45 peças e a maleta)",
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-7r98o-luocmbimsr4wfd",
+    "link": "https://s.shopee.com.br/2Lb2Nz8One",
+    "historia": {
+      "titulo": "Nunca acha a chave certa?! 😩 Achei por R$ 32,99",
+      "gancho": {
+        "fala": "Nunca acha a chave certa?!",
+        "texto": "CADÊ A CHAVE?!",
+        "emojis": [
+          "😩",
+          "🔧"
+        ]
+      },
+      "problema": {
+        "fala": "Revira a gaveta toda, e o parafuso continua lá.",
+        "texto": "REVIROU TUDO?",
+        "emojis": [
+          "😤",
+          "🔩"
+        ]
+      },
+      "virada": {
+        "fala": "Até que eu achei isso na Shopee.",
+        "texto": "ATÉ QUE EU ACHEI ISSO...",
+        "emojis": [
+          "👀",
+          "✨"
+        ]
+      },
+      "produto": {
+        "fala": "Um jogo com catraca e soquetes, tudo na maleta.",
+        "texto": "46 PEÇAS",
+        "emojis": [
+          "😍"
+        ]
+      }
+    },
+    "conferido": "2026-12-29"
+  },
+  {
+    "n": 33,
+    "data": "2026-12-29",
+    "postar_em": "2027-01-13",
+    "estilo": "realista",
+    "loja": "Shopee",
+    "titulo": "Porta-Temperos Giratório 360° com 6 Potes de Vidro",
+    "nome_curto": "porta-temperos",
+    "categoria": "Casa",
+    "preco": 27.99,
+    "preco_antigo": 79.99,
+    "avaliacao": "4.9 · +2mil vendidos",
+    "vantagens": [
+      "Base giratória",
+      "6 potes de vidro",
+      "Tampa dosadora"
+    ],
+    "variacao": "6 potes simples, 90 ml cada, 16 cm de altura e 14 cm de diâmetro",
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820lo-msy4pibqy13a0a",
+    "link": "https://s.shopee.com.br/9fNd7TKDU5",
+    "historia": {
+      "titulo": "Cadê o orégano?! 🌿 Achei por R$ 27,99",
+      "gancho": {
+        "fala": "Cadê o orégano?!",
+        "texto": "CADÊ O ORÉGANO?!",
+        "emojis": [
+          "🌿",
+          "🤔"
+        ]
+      },
+      "problema": {
+        "fala": "Abre o armário, e é saquinho pra todo lado.",
+        "texto": "SAQUINHO DEMAIS?",
+        "emojis": [
+          "😤",
+          "🫙"
+        ]
+      },
+      "virada": {
+        "fala": "Até que eu achei isso na Shopee.",
+        "texto": "ATÉ QUE EU ACHEI ISSO...",
+        "emojis": [
+          "👀",
+          "✨"
+        ]
+      },
+      "produto": {
+        "fala": "Um porta temperos que gira, com seis potes de vidro.",
+        "texto": "GIRA 360°",
+        "emojis": [
+          "😍"
+        ]
+      }
+    },
+    "conferido": "2026-12-29"
   }
 ]
