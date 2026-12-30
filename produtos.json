@@ -824,7 +824,8 @@
         ]
       }
     },
-    "conferido": "2026-12-29"
+    "conferido": "2026-12-29",
+    "liberado": true
   },
   {
     "n": 17,
@@ -879,7 +880,8 @@
         ]
       }
     },
-    "conferido": "2026-12-29"
+    "conferido": "2026-12-29",
+    "liberado": true
   },
   {
     "n": 18,
