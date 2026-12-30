@@ -120,7 +120,9 @@ const noAr=r=>!!r&&(!!r.no_ar||/^\d+$/.test(r.instagram||""));
 const liberado=(x,post)=>typeof x.liberado==="boolean"?x.liberado:noAr(post[x.n]);
 const ler=u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
 Promise.all([ler("produtos.json"),ler("videos/postados.json")]).then(([d,post])=>{
- P=d.filter(x=>!x.esgotado&&liberado(x,post)).sort((a,b)=>b.n-a.n);const D=P[0];
+ P=d.filter(x=>!x.esgotado&&liberado(x,post)).sort((a,b)=>b.n-a.n);
+ // achado do dia = o vídeo que entrou no ar por último (os números nem sempre saem em ordem)
+ const dia=x=>(post[x.n]||{}).no_ar||"";const D=[...P].sort((a,b)=>dia(b).localeCompare(dia(a))||b.n-a.n)[0];
  if(D)$("day").innerHTML=`<div class="ph"><span class="tag">⭐ Achado do dia · nº ${esc(D.n)}</span>${pct(D)?`<span class="burst"><span>-${pct(D)}%<small>OFF</small></span></span>`:""}<img src="${esc(D.imagem)}" alt="${esc(D.titulo)}"></div><h2>${esc(D.titulo)}</h2>${price(D,true)}${meta(D)}<a class="buy wide" href="${esc(D.link)}" target="_blank" rel="noopener sponsored">Comprar ${loja(D)} →</a>`;
  chips();draw();
 }).catch(()=>{$("day").innerHTML='<p class="empty">Não foi possível carregar os produtos. Tente de novo.</p>'});
