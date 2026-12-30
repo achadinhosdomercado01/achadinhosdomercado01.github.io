@@ -886,7 +886,7 @@
   {
     "n": 18,
     "data": "2026-12-27",
-    "postar_em": "2026-12-30",
+    "postar_em": "2027-01-18",
     "estilo": "realista",
     "titulo": "Mala De Viagem Bordo Mão Pequena 10kg Abs Cadeado 360",
     "nome_curto": "mala de bordo",
@@ -936,9 +936,8 @@
         ]
       }
     },
-    "conferido": "2026-12-28",
-    "pausado": true,
-    "esgotado": true
+    "conferido": "2026-12-30",
+    "liberado": true
   },
   {
     "n": 19,
